@@ -16,6 +16,7 @@ The canonical template is index.html beside this file.
 4. Copy the template into that folder. The template lives three levels below the repository root and uses ../../../ root links. A published article lives two levels below the root and must use ../../ root links.
 5. Choose relevant source images when available. When no suitable image exists, generate a thumbnail from the article's content following the image workflow below. Store article images under the post's asset/ directory and reference them as asset/<filename>.
 6. Update posts.html with a full-card link and its thumbnail. Sort all cards by time datetime descending so the newest publication appears first. Give every card unique IDs and matching ARIA references.
+   Always display card dates in English as Month D, YYYY (for example, November 29, 2026), regardless of the article language. Keep the time element's datetime attribute in ISO YYYY-MM-DD format; article-body dates may follow the article language.
 7. Check relative resources, fragment links, mobile table scrolling, keyboard access, and the card's destination. Commit the verified changes locally on master. Push or create a PR only when the user requests it.
 
 ## Article structure
