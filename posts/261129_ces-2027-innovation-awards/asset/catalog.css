@@ -1,0 +1,87 @@
+.container.ces-report {
+  max-width: 1280px;
+}
+.ces-report h1 {
+  max-width: 24em;
+}
+.ces-report p {
+  max-width: 64rem;
+}
+.ces-report .catalog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-block: 16px;
+}
+.ces-report .catalog-controls label {
+  display: flex;
+  flex: 1 1 220px;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+.ces-report input,
+.ces-report select,
+.ces-report button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #adb5bd;
+  border-radius: 3px;
+  background: #fff;
+  color: #212529;
+  font: inherit;
+}
+.ces-report input:focus-visible,
+.ces-report select:focus-visible,
+.ces-report button:focus-visible {
+  outline: 2px solid #0a58ca;
+  outline-offset: 2px;
+}
+.ces-report button:hover {
+  background-color: rgb(244, 246, 249);
+}
+.ces-report .catalog-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 0;
+}
+.ces-report .catalog-groups li {
+  list-style: none;
+  margin: 0;
+}
+.ces-report .catalog-table table {
+  min-width: 1250px;
+  table-layout: fixed;
+  font-size: 15px;
+}
+.ces-report .catalog-table th:nth-child(1) { width: 190px; }
+.ces-report .catalog-table th:nth-child(2) { width: 145px; }
+.ces-report .catalog-table th:nth-child(3) { width: 160px; }
+.ces-report .catalog-table th:nth-child(4) { width: 240px; }
+.ces-report .catalog-table th:nth-child(5) { width: 210px; }
+.ces-report .catalog-table th:nth-child(6) { width: 200px; }
+.ces-report .catalog-table th:nth-child(7) { width: 105px; }
+.ces-report .catalog-table tbody th {
+  font-weight: 600;
+}
+.ces-report .award-label {
+  display: inline-block;
+  margin-top: 6px;
+  color: #575d63;
+  font-size: .9em;
+  font-weight: 400;
+}
+.ces-report .group-count {
+  font-size: .8em;
+  font-weight: 400;
+}
+.ces-report [hidden] {
+  display: none !important;
+}
+.ces-report tr[id] {
+  scroll-margin-top: 64px;
+}
