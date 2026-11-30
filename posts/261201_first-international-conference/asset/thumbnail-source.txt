@@ -1,0 +1,3 @@
+Source: OpenAI built-in image generation tool
+Type: conceptual illustration, not an event photograph
+Prompt: Restrained 16:9 editorial illustration of an early-career researcher at an international conference poster session, carrying a poster tube and notebook, discussing abstract scientific diagrams with two researchers. Calm daylight, understated blue and off-white palette, no readable text or logos.
