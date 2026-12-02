@@ -1,0 +1,3 @@
+Source: OpenAI built-in image generation
+Conceptual illustration, not an event photograph or empirical timeline.
+Prompt: Restrained 16:9 editorial illustration of four connected workspaces progressing from text chat to multimodal creation, reasoning, and AI agents helping a human researcher verify code and documents, with a small robot in the background. Off-white and muted blue, no readable text or company logos.

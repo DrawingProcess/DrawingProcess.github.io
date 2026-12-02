@@ -1,0 +1,452 @@
+{
+  "as_of": "2026-12-02",
+  "sources": [
+    {
+      "id": "chat",
+      "title": "ChatGPT 공개",
+      "url": "https://openai.com/index/chatgpt/"
+    },
+    {
+      "id": "gpt4",
+      "title": "GPT-4 공개",
+      "url": "https://openai.com/index/gpt-4/"
+    },
+    {
+      "id": "copilot",
+      "title": "Microsoft 365 Copilot 발표",
+      "url": "https://www.microsoft.com/en-us/copilot/blog/2023/03/16/introducing-microsoft-365-copilot-a-whole-new-way-to-work/"
+    },
+    {
+      "id": "function",
+      "title": "함수 호출 API 발표",
+      "url": "https://openai.com/index/function-calling-and-other-api-updates/"
+    },
+    {
+      "id": "llama2",
+      "title": "Llama 2 발표",
+      "url": "https://ai.meta.com/blog/llama-2/"
+    },
+    {
+      "id": "rag",
+      "title": "RAG 원 논문",
+      "url": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+      "id": "swe",
+      "title": "SWE-bench 논문",
+      "url": "https://arxiv.org/abs/2310.06770"
+    },
+    {
+      "id": "gemini15",
+      "title": "Gemini 1.5 발표",
+      "url": "https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/"
+    },
+    {
+      "id": "sora",
+      "title": "Sora 기술 보고서",
+      "url": "https://openai.com/index/video-generation-models-as-world-simulators/"
+    },
+    {
+      "id": "blackwell",
+      "title": "NVIDIA Blackwell 발표",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing"
+    },
+    {
+      "id": "osworld",
+      "title": "OSWorld 논문",
+      "url": "https://arxiv.org/abs/2404.07972"
+    },
+    {
+      "id": "af3",
+      "title": "AlphaFold 3 논문",
+      "url": "https://doi.org/10.1038/s41586-024-07487-w"
+    },
+    {
+      "id": "4o",
+      "title": "GPT-4o 발표",
+      "url": "https://openai.com/index/hello-gpt-4o/"
+    },
+    {
+      "id": "eu",
+      "title": "EU 이사회 AI Act 승인 발표",
+      "url": "https://www.consilium.europa.eu/en/press/press-releases/2024/05/21/artificial-intelligence-ai-act-council-gives-final-green-light-to-the-first-worldwide-rules-on-ai/"
+    },
+    {
+      "id": "artifacts",
+      "title": "Claude 3.5 Sonnet·Artifacts 발표",
+      "url": "https://www.anthropic.com/news/claude-3-5-sonnet"
+    },
+    {
+      "id": "llama31",
+      "title": "Llama 3.1 발표",
+      "url": "https://ai.meta.com/blog/meta-llama-3-1/"
+    },
+    {
+      "id": "o1",
+      "title": "o1 추론 학습 발표",
+      "url": "https://openai.com/index/learning-to-reason-with-llms/"
+    },
+    {
+      "id": "computer",
+      "title": "Claude computer use 공개 베타",
+      "url": "https://www.anthropic.com/news/3-5-models-and-computer-use"
+    },
+    {
+      "id": "search",
+      "title": "ChatGPT search 발표",
+      "url": "https://openai.com/index/introducing-chatgpt-search/"
+    },
+    {
+      "id": "mcp",
+      "title": "MCP 최초 발표",
+      "url": "https://www.anthropic.com/news/model-context-protocol"
+    },
+    {
+      "id": "r1",
+      "title": "DeepSeek-R1 발표",
+      "url": "https://deepseek.com/en/news/deepseek-r1/"
+    },
+    {
+      "id": "r1paper",
+      "title": "DeepSeek-R1 논문",
+      "url": "https://arxiv.org/abs/2501.12948"
+    },
+    {
+      "id": "dr",
+      "title": "Deep research 발표",
+      "url": "https://openai.com/index/introducing-deep-research/"
+    },
+    {
+      "id": "cc",
+      "title": "Claude 3.7·Claude Code 발표",
+      "url": "https://www.anthropic.com/news/claude-3-7-sonnet"
+    },
+    {
+      "id": "images",
+      "title": "4o 이미지 생성 발표",
+      "url": "https://openai.com/index/introducing-4o-image-generation/"
+    },
+    {
+      "id": "evolve",
+      "title": "AlphaEvolve 발표",
+      "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/"
+    },
+    {
+      "id": "codex",
+      "title": "Codex 에이전트 공개",
+      "url": "https://openai.com/index/introducing-codex/"
+    },
+    {
+      "id": "veo",
+      "title": "Veo 3·Flow 발표",
+      "url": "https://blog.google/innovation-and-ai/products/generative-media-models-io-2025/"
+    },
+    {
+      "id": "metr25",
+      "title": "METR 2025 생산성 실험",
+      "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/"
+    },
+    {
+      "id": "oss",
+      "title": "gpt-oss 발표",
+      "url": "https://openai.com/index/introducing-gpt-oss/"
+    },
+    {
+      "id": "gpt5",
+      "title": "GPT-5 발표",
+      "url": "https://openai.com/index/introducing-gpt-5/"
+    },
+    {
+      "id": "metr26",
+      "title": "METR 2026 실험 설계 변경",
+      "url": "https://metr.org/blog/2026-02-24-uplift-update/"
+    },
+    {
+      "id": "astra",
+      "title": "GPT-6 Astra 발표",
+      "url": "https://openai.com/index/gpt-6-astra/"
+    },
+    {
+      "id": "genie",
+      "title": "Genie 4 연구 발표",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-genie-4/"
+    },
+    {
+      "id": "fable",
+      "title": "Claude Fable·Mythos 5.2 발표",
+      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+    },
+    {
+      "id": "robotics",
+      "title": "Gemini Robotics 2.5 발표",
+      "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/"
+    },
+    {
+      "id": "62",
+      "title": "GPT-6.2 Astra·Sol 발표",
+      "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
+    },
+    {
+      "id": "index",
+      "title": "Stanford AI Index 2026",
+      "url": "https://hai.stanford.edu/ai-index/2026-ai-index-report"
+    },
+    {
+      "id": "support",
+      "title": "NBER 2023 고객지원 연구 소개",
+      "url": "https://www.nber.org/digest/20236/measuring-productivity-impact-generative-ai"
+    },
+    {
+      "id": "writing",
+      "title": "Noy·Zhang 2023 전문 글쓰기 실험",
+      "url": "https://doi.org/10.1126/science.adh2586"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2022-11-30",
+      "source": "chat",
+      "event": "ChatGPT 연구 프리뷰",
+      "change": "대화형 범용 AI를 누구나 직접 시험하는 제품으로 제시",
+      "interpretation": "사용자 인터페이스·접근성의 전환"
+    },
+    {
+      "date": "2023-03-14",
+      "source": "gpt4",
+      "event": "GPT-4",
+      "change": "복잡한 지시·다양한 문제와 이미지 입력을 포괄하는 모델 제시",
+      "interpretation": "활용 범위와 신뢰도 기대 상승"
+    },
+    {
+      "date": "2023-03-16",
+      "source": "copilot",
+      "event": "Microsoft 365 Copilot 발표",
+      "change": "문서·메일·회의 등 기존 업무 앱에 AI 결합",
+      "interpretation": "챗봇에서 업무 흐름으로 확장"
+    },
+    {
+      "date": "2023-06-13",
+      "source": "function",
+      "event": "함수 호출",
+      "change": "모델이 호출할 함수와 인수를 구조화해 반환",
+      "interpretation": "생성과 실행을 잇는 인터페이스"
+    },
+    {
+      "date": "2023-07-18",
+      "source": "llama2",
+      "event": "Llama 2",
+      "change": "연구·상업 활용을 위한 모델 접근 확대",
+      "interpretation": "자체 호스팅·적응 생태계"
+    },
+    {
+      "date": "2023-10-10",
+      "source": "swe",
+      "event": "SWE-bench 논문",
+      "change": "실제 GitHub 이슈 해결을 평가 대상으로 제시",
+      "interpretation": "코드 문답에서 저장소 작업 평가로"
+    },
+    {
+      "date": "2024-02-15",
+      "source": "gemini15",
+      "event": "Gemini 1.5",
+      "change": "최대 100만 토큰 문맥의 제한적 프리뷰",
+      "interpretation": "긴 자료를 함께 다루는 설계"
+    },
+    {
+      "date": "2024-02-15",
+      "source": "sora",
+      "event": "Sora 연구 공개",
+      "change": "텍스트 조건의 긴 영상 생성 연구",
+      "interpretation": "생성 대상을 시간축으로 확장"
+    },
+    {
+      "date": "2024-03-18",
+      "source": "blackwell",
+      "event": "Blackwell 발표",
+      "change": "생성형 AI용 가속 컴퓨팅 플랫폼",
+      "interpretation": "모델 경쟁을 인프라와 연결"
+    },
+    {
+      "date": "2024-04-11",
+      "source": "osworld",
+      "event": "OSWorld 논문",
+      "change": "실제 컴퓨터 환경의 개방형 작업 평가",
+      "interpretation": "화면·행동·완료 상태의 검증"
+    },
+    {
+      "date": "2024-05-08",
+      "source": "af3",
+      "event": "AlphaFold 3",
+      "change": "생체분자 상호작용 구조 예측",
+      "interpretation": "범용 대화와 다른 과학 AI 축"
+    },
+    {
+      "date": "2024-05-13",
+      "source": "4o",
+      "event": "GPT-4o",
+      "change": "음성·시각·텍스트를 결합한 실시간 상호작용 방향",
+      "interpretation": "사람이 입력하는 방식의 확장"
+    },
+    {
+      "date": "2024-05-21",
+      "source": "eu",
+      "event": "EU 이사회 AI Act 승인",
+      "change": "위험 기반 제도와 범용 모델 규율",
+      "interpretation": "배포 책임을 제도적 의제로"
+    },
+    {
+      "date": "2024-06",
+      "source": "artifacts",
+      "event": "Claude 3.5·Artifacts",
+      "change": "생성한 코드·콘텐츠를 별도 작업 공간에서 다룸",
+      "interpretation": "답변에서 수정 가능한 산출물로"
+    },
+    {
+      "date": "2024-07-23",
+      "source": "llama31",
+      "event": "Llama 3.1",
+      "change": "405B 모델과 확장된 문맥·다국어 지원",
+      "interpretation": "공개 가중치 모델의 선택지 확대"
+    },
+    {
+      "date": "2024-09-12",
+      "source": "o1",
+      "event": "o1-preview 계열",
+      "change": "강화학습 기반 추론과 응답 전 계산 확대",
+      "interpretation": "추론 시 계산량이 성능 변수로"
+    },
+    {
+      "date": "2024-10-22",
+      "source": "computer",
+      "event": "Claude computer use 베타",
+      "change": "화면을 보고 클릭·타이핑하는 API 능력",
+      "interpretation": "도구 API 밖의 GUI 작업으로"
+    },
+    {
+      "date": "2024-10-31",
+      "source": "search",
+      "event": "ChatGPT search",
+      "change": "웹 검색과 출처가 있는 응답 결합",
+      "interpretation": "최신 정보 접근과 인용 검증"
+    },
+    {
+      "date": "2024-11-25",
+      "source": "mcp",
+      "event": "MCP 공개",
+      "change": "데이터·도구 연결을 위한 공개 프로토콜",
+      "interpretation": "통합 방식의 표준화 시도"
+    },
+    {
+      "date": "2025-01-20",
+      "source": "r1",
+      "event": "DeepSeek-R1",
+      "change": "추론 모델·증류 모델과 기술 보고서 공개",
+      "interpretation": "추론 연구·배포 경로 다변화"
+    },
+    {
+      "date": "2025-02-02",
+      "source": "dr",
+      "event": "Deep research",
+      "change": "검색·분석·종합을 여러 단계로 수행",
+      "interpretation": "한 번의 답변에서 조사 작업으로"
+    },
+    {
+      "date": "2025-02-24",
+      "source": "cc",
+      "event": "Claude Code 프리뷰",
+      "change": "터미널에서 저장소 작업 위임",
+      "interpretation": "코딩 보조에서 실행 에이전트로"
+    },
+    {
+      "date": "2025-03-25",
+      "source": "images",
+      "event": "4o 이미지 생성",
+      "change": "대화형 이미지 생성·편집 확장",
+      "interpretation": "시각물 제작의 반복 과정 변화"
+    },
+    {
+      "date": "2025-05-14",
+      "source": "evolve",
+      "event": "AlphaEvolve",
+      "change": "코드 생성과 자동 평가를 결합한 탐색",
+      "interpretation": "검증 가능한 발견 루프"
+    },
+    {
+      "date": "2025-05-16",
+      "source": "codex",
+      "event": "Codex 연구 프리뷰",
+      "change": "격리된 환경에서 병렬 소프트웨어 작업",
+      "interpretation": "작업 환경·테스트가 제품의 일부로"
+    },
+    {
+      "date": "2025-05-20",
+      "source": "veo",
+      "event": "Veo 3·Flow",
+      "change": "영상·음향 생성과 제작 흐름 결합",
+      "interpretation": "클립 생성에서 장면 제작으로"
+    },
+    {
+      "date": "2025-07-10",
+      "source": "metr25",
+      "event": "개발자 생산성 RCT",
+      "change": "특정 숙련 개발자 집단의 실작업 시간 측정",
+      "interpretation": "벤치마크와 업무 효과를 분리"
+    },
+    {
+      "date": "2025-08-05",
+      "source": "oss",
+      "event": "gpt-oss",
+      "change": "Apache 2.0의 공개 가중치 추론 모델",
+      "interpretation": "로컬·자체 배포 선택지 확대"
+    },
+    {
+      "date": "2025-08-07",
+      "source": "gpt5",
+      "event": "GPT-5",
+      "change": "빠른 응답과 더 깊은 추론을 라우팅하는 시스템",
+      "interpretation": "제품 수준의 모델 조합"
+    },
+    {
+      "date": "2026-02-24",
+      "source": "metr26",
+      "event": "METR 후속 보고",
+      "change": "참여·작업 선택 편향 때문에 실험 설계 재검토",
+      "interpretation": "확산 자체가 효과 측정을 어렵게 함"
+    },
+    {
+      "date": "2026-09-03",
+      "source": "astra",
+      "event": "GPT-6 Astra",
+      "change": "연구·코딩·컴퓨터 사용·다단계 업무 강화 발표",
+      "interpretation": "장기 작업의 품질·감독 문제가 중심으로"
+    },
+    {
+      "date": "2026-10-27",
+      "source": "genie",
+      "event": "Genie 4 연구 공개",
+      "change": "조작 가능한 실시간 상호작용 세계와 음향",
+      "interpretation": "생성된 환경을 행동과 연결"
+    },
+    {
+      "date": "2026-11-09",
+      "source": "fable",
+      "event": "Claude Fable·Mythos 5.2",
+      "change": "기술 작업과 모델 간 자문·위임 구성",
+      "interpretation": "역할 분담과 접근 제어의 중요성"
+    },
+    {
+      "date": "2026-11-10",
+      "source": "robotics",
+      "event": "Gemini Robotics 2.5",
+      "change": "시각·언어·행동 모델의 손재주와 현장 작업 확장",
+      "interpretation": "디지털 성능을 물리적 검증으로 연결"
+    },
+    {
+      "date": "2026-11-17",
+      "source": "62",
+      "event": "GPT-6.2 Astra·Sol",
+      "change": "전문 산출물·코딩·컴퓨터 사용·효율 개선 발표",
+      "interpretation": "완료 품질과 작업당 비용 경쟁"
+    }
+  ]
+}
