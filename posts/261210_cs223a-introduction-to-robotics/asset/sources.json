@@ -1,0 +1,166 @@
+{
+  "course": "https://see.stanford.edu/Course/CS223A",
+  "course_year": 2008,
+  "publication_date": "2026-12-10",
+  "language": "ko",
+  "supplied_archive": "IntroToRoboticsAllMaterials.zip",
+  "archive_sha256": "e251e307537c27171172fecc7b2ddbd7063f8596ab8d5382f55518cc0d648c54",
+  "rights": "Course site: CC BY 3.0 US; embedded videos may carry separate rights. Original lectures/transcripts not republished.",
+  "thumbnail": {
+    "archive_path": "IntroductionToRobotics/images/CS223A.jpg",
+    "source_url": "https://see.stanford.edu/Course/CS223A",
+    "credit": "Stanford Engineering Everywhere, CS223A course image, from supplied course archive"
+  },
+  "source_issue": {
+    "lecture": 15,
+    "html_matches_lecture14_after_title_normalization": true,
+    "handling": "Lecture 15 based on official topic list and handout8_Control.pdf pp.7–12. Duplicate transcript is not treated as verified Lecture 15 speech.",
+    "pdf_text_matches_lecture14_after_title_normalization": true
+  },
+  "lectures": [
+    {
+      "number": 1,
+      "title": "로봇을 움직이는 문제를 어떻게 나눌 것인가",
+      "page": "lecture-01.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture01.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout1_CourseInfo.pdf",
+      "pdf_pages": "1–2",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 2,
+      "title": "좌표계·회전행렬·동차변환",
+      "page": "lecture-02.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture02.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout2_Kinematics-1.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 3,
+      "title": "변환의 합성·오일러각·쿼터니언",
+      "page": "lecture-03.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture03.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout2_Kinematics-1.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 4,
+      "title": "DH 파라미터와 순기구학",
+      "page": "lecture-04.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture04.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout3_Kinematics-2.pdf",
+      "pdf_pages": "1–5",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 5,
+      "title": "RPRR 예제와 Stanford Scheinman Arm",
+      "page": "lecture-05.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture05.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout3_Kinematics-2.pdf",
+      "pdf_pages": "5–8",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 6,
+      "title": "미분 기구학과 자코비안",
+      "page": "lecture-06.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture06.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout4_Jacobian.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 7,
+      "title": "관절축으로 자코비안을 직접 만들기",
+      "page": "lecture-07.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture07.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout4_Jacobian.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 8,
+      "title": "특이점·미분 제어·힘과 속도의 쌍대성",
+      "page": "lecture-08.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture08.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout4_Jacobian.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 9,
+      "title": "로봇 비전: 깊이·인식·추적·시각 피드백",
+      "page": "lecture-09.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture09.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout5_Robots_and_Vision.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 10,
+      "title": "궤적 생성: 경유점과 시간 조건",
+      "page": "lecture-10.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture10.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout6_Trajectory.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 11,
+      "title": "Newton–Euler와 Lagrange 동역학",
+      "page": "lecture-11.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture11.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout7_Dynamics.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 12,
+      "title": "질량 행렬·Coriolis·중력 항의 구성",
+      "page": "lecture-12.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture12.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout7_Dynamics.pdf",
+      "pdf_pages": "전체",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 13,
+      "title": "제어의 출발점: 에너지와 질량–스프링–댐퍼",
+      "page": "lecture-13.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture13.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf",
+      "pdf_pages": "1–5",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 14,
+      "title": "PD·PID·모델 보상과 구동기의 유효 관성",
+      "page": "lecture-14.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture14.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf",
+      "pdf_pages": "5–7",
+      "basis": "supplied HTML transcript and relevant handout"
+    },
+    {
+      "number": 15,
+      "title": "관절 동역학 제어와 작업 공간 동역학",
+      "page": "lecture-15.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture15.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf",
+      "pdf_pages": "7–12",
+      "basis": "official syllabus and handout; duplicate transcript excluded"
+    },
+    {
+      "number": 16,
+      "title": "접촉·힘 제어·안전한 로봇과 전신 제어",
+      "page": "lecture-16.html",
+      "transcript": "https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture16.html",
+      "handout": "https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf",
+      "pdf_pages": "13–14",
+      "basis": "supplied HTML transcript and relevant handout"
+    }
+  ]
+}

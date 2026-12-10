@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="한 점은 그대로인데 카메라와 로봇이 서로 다른 숫자를 말한다. 두 좌표 표현을 연결하는 규칙을 먼저 정해야 한다.">
+    <title>CS223A 02강: 좌표계·회전행렬·동차변환 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-01.html">← 1강</a> · <a rel="next" href="lecture-03.html">3강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 02강</p><h1>02. 좌표계·회전행렬·동차변환</h1><p class="lead">한 점은 그대로인데 카메라와 로봇이 서로 다른 숫자를 말한다. 두 좌표 표현을 연결하는 규칙을 먼저 정해야 한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#coordinates">자유도와 좌표의 개수를 혼동하지 않기</a></li><li><a href="#rotation">회전행렬의 열은 다른 좌표계의 축이다</a></li><li><a href="#transform">서로 다른 원점까지 포함하면 4×4가 된다</a></li><li><a href="#example">보충 계산: 회전한 좌표계에 있는 점</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="coordinates"><h2>자유도와 좌표의 개수를 혼동하지 않기</h2><p>일반화 좌표는 로봇의 구성을 결정하는 독립 변수다. 직렬 로봇의 독립적인 1자유도 관절 n개를 모델링할 때 보통 q는 n차원이다. 한편 강체의 공간 자세는 위치 3자유도와 방향 3자유도를 갖는다. 회전행렬은 원소가 9개이지만 서로 독립인 9자유도를 뜻하지 않는다. 열벡터의 길이와 직교 조건이 표현을 제한한다.</p><p>작업 좌표의 차원도 목적에 따라 달라진다. 평면에서 점을 옮기는 작업은 x, y만 필요할 수 있고, 공구의 방향까지 정하면 각도가 추가된다. 손의 자세가 같아도 로봇의 구성은 다를 수 있으므로 작업 공간과 구성 공간을 같은 것으로 다루면 안 된다.</p></section>
+<section id="rotation"><h2>회전행렬의 열은 다른 좌표계의 축이다</h2><p>이 글에서는 ᴬRᴮ를 B 좌표로 적힌 벡터를 A 좌표로 바꾸는 행렬로 쓴다. 열벡터는 B의 x, y, z 단위축을 A에서 표현한 것이다. 따라서 벡터 ᴮv를 A에서 쓰려면 ᴬv = ᴬRᴮ ᴮv로 계산한다. 벡터 자체가 달라진 것이 아니라 그 성분을 적는 기준이 달라진 것이다.</p><pre class="equation" tabindex="0" role="region" aria-label="회전행렬의 성질">RᵀR = I,  det(R) = +1
+R⁻¹ = Rᵀ
+Rz(θ) = [ cosθ  −sinθ  0
+          sinθ   cosθ  0
+            0      0   1 ]</pre><p>역행렬이 전치인 것은 길이와 각도를 보존하는 직교행렬의 성질이다. det = +1 조건은 반사를 제외한다. 좌표계를 바꾸는 해석과 물체 자체를 회전시키는 연산자 해석은 숫자 모양이 같을 수 있으므로, 무엇을 고정했고 무엇을 움직였는지 먼저 써 두는 편이 좋다.</p></section>
+<section id="transform"><h2>서로 다른 원점까지 포함하면 4×4가 된다</h2><p>B의 원점이 A에서 ᴬpᴮ에 있다고 하자. 점 P는 회전뿐 아니라 원점 간 이동도 반영해야 한다. ᴬpᴾ = ᴬRᴮ ᴮpᴾ + ᴬpᴮ이다. 이 덧셈을 행렬 곱 하나로 묶기 위해 점의 마지막 성분에 1을 붙인다.</p><pre class="equation" tabindex="0" role="region" aria-label="동차변환">ᴬTᴮ = [ ᴬRᴮ  ᴬpᴮ ]
+       [ 0 0 0    1   ]
+[ᴬpᴾ; 1] = ᴬTᴮ [ᴮpᴾ; 1]</pre><p>보충해서 말하면, 방향 벡터에는 마지막 성분을 0으로 두면 평행이동이 적용되지 않는다. 점과 방향을 구분하지 않으면 축 벡터에 공구 오프셋을 더하는 식의 오류가 생긴다.</p></section>
+<section id="example"><h2>보충 계산: 회전한 좌표계에 있는 점</h2><p>B가 A에 대해 z축으로 90° 회전했고 B의 원점이 A의 (1, 0, 0)에 있다고 하자. B에서 (1, 0, 0)인 점은 회전 후 A의 (0, 1, 0) 방향에 놓이고, 원점 이동을 더하면 A에서는 (1, 1, 0)이다. 숫자를 계산하기 전에 B의 x축이 A의 y축을 향하는지 그려 보면 부호를 점검할 수 있다.</p><p>변환을 코드로 옮길 때는 각 배열에 좌표계와 단위를 함께 기록한다. 카메라가 mm를 쓰고 로봇이 m를 쓰는 문제는 회전행렬이 올바르다고 해결되지 않는다. 이는 강의의 좌표계 원칙을 구현 단계에 적용한 점검 방법이다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>왜 회전행렬의 열벡터를 아무 3차원 벡터 세 개로 정할 수 없을까?</p><details><summary>답과 해설 보기</summary><p>세 축은 각각 단위 길이이며 서로 직교해야 하고 오른손 좌표계를 이뤄야 한다. 임의의 벡터를 열로 넣으면 길이와 각도를 보존하는 회전이 아닐 수 있다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture02.html">Stanford SEE: 2강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout2_Kinematics-1.pdf">강의노트: handout2_Kinematics-1.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-01.html">← 1강</a> · <a rel="next" href="lecture-03.html">3강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

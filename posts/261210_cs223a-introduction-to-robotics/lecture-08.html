@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="자코비안은 원하는 속도를 만드는 데도, 손에 가해지는 힘을 관절 토크로 바꾸는 데도 쓰인다. 특이점 부근에서는 두 해석을 함께 봐야 한다.">
+    <title>CS223A 08강: 특이점·미분 제어·힘과 속도의 쌍대성 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-07.html">← 7강</a> · <a rel="next" href="lecture-09.html">9강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 08강</p><h1>08. 특이점·미분 제어·힘과 속도의 쌍대성</h1><p class="lead">자코비안은 원하는 속도를 만드는 데도, 손에 가해지는 힘을 관절 토크로 바꾸는 데도 쓰인다. 특이점 부근에서는 두 해석을 함께 봐야 한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#singularity">특이점에서는 만들 수 없는 순간 방향이 생긴다</a></li><li><a href="#control">작은 이동을 반복하는 resolved-rate 제어</a></li><li><a href="#point">같은 물체라도 공구 끝을 바꾸면 자코비안이 달라진다</a></li><li><a href="#forces">왜 힘에는 전치 자코비안이 붙는가</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="singularity"><h2>특이점에서는 만들 수 없는 순간 방향이 생긴다</h2><p>평면 2R 팔의 위치 자코비안은 det J = l₁l₂ sin q₂이다. q₂가 0 또는 π의 정수배이면 팔의 두 링크가 일직선이 되고 랭크가 줄어든다. 완전히 편 팔은 순간적으로 팔 길이 방향의 선속도를 만들 수 없다. 관절을 크게 꺾어 다른 위치로 가는 것은 가능해도, 현재 자세에서 그 방향의 1차 운동은 만들지 못한다.</p><p>특이점에 가까워질수록 특정 손 속도를 만들기 위한 관절 속도가 커질 수 있다. 정사각 행렬이면 행렬식으로 특이점을 찾을 수 있지만, 일반적인 직사각 자코비안에서는 랭크와 특잇값을 봐야 한다. 행렬식 한 개로 모든 로봇을 판정할 수는 없다.</p></section>
+<section id="control"><h2>작은 이동을 반복하는 resolved-rate 제어</h2><pre class="equation" tabindex="0" role="region" aria-label="미분 기구학 제어">q̇ = J⁻¹ v_des  (정사각·비특이인 경우)
+q_next ≈ q + Δt q̇</pre><p>강의에서 소개하는 방식은 현재 자세의 자코비안을 사용해 목표 작업 속도를 관절 속도로 바꾸는 것이다. 큰 역기구학 문제를 한 번 푸는 대신 작은 운동을 반복한다. 다만 기구학적 관계만 이용하므로 가속도, 접촉, 토크 한계를 자동으로 해결하지 않는다.</p><p><strong>보충:</strong> 비정사각 문제에는 의사역행렬을, 특이점 근처에는 감쇠 최소제곱 같은 완화법을 생각할 수 있다. 예를 들어 Jᵀ(JJᵀ+λ²I)⁻¹v는 큰 관절 속도를 완화하는 대신 작업 오차를 허용한다. 이는 강의의 역행렬 문제를 설명하기 위한 확장이며 해당 강의에서의 성능 결과는 아니다.</p></section>
+<section id="point"><h2>같은 물체라도 공구 끝을 바꾸면 자코비안이 달라진다</h2><p>A에서 B로의 오프셋 r을 같은 좌표계로 쓰면 vᴮ=vᴬ+ω×r=vᴬ−[r]×ω이다. 따라서 기준점을 옮길 때는 다음 블록 행렬이 필요하다.</p><pre class="equation" tabindex="0" role="region" aria-label="작업점 이동과 속도">Jᴮ = [ I  −[r]× ; 0  I ] Jᴬ
+[r]×의 좌표 변환: [Rr]× = R[r]×Rᵀ</pre><p>강의가 강조하는 실수는 외적 연산자에 회전행렬을 한쪽에서만 곱하는 것이다. 벡터의 좌표 변환과 선형 연산자 자체의 좌표 변환을 구분해야 한다.</p></section>
+<section id="forces"><h2>왜 힘에는 전치 자코비안이 붙는가</h2><p>손의 힘·모멘트를 묶은 렌치 w=[f; n]와 같은 점의 속도 [v;ω]를 사용하면 순간 동력은 wᵀ[v;ω]이다. 관절에서의 동력 τᵀq̇와 일치시켜 τ=Jᵀw를 얻는다. 여기서는 w를 로봇이 환경에 가하는 렌치에 대응하는 구동 토크의 관례로 사용한다. 환경이 로봇에 가하는 외력을 동역학 우변에 넣을 때에는 작용·반작용 부호를 맞춰야 한다.</p><pre class="equation" tabindex="0" role="region" aria-label="자코비안의 속도와 힘 관계">[v; ω] = Jq̇
+τ = Jᵀw
+τᵀq̇ = wᵀJq̇</pre><p>보충 예제로 반지름 0.5 m인 문손잡이에 회전 방향으로 10 N을 가하면 힌지 토크는 5 N·m이다. 문손잡이 속도는 같은 레버암을 곱해 얻는다. 같은 기하가 속도와 힘 양쪽에 나타나는 가장 단순한 경우다. 특이 자세에서 어떤 외력의 Jᵀw가 0이 될 수도 있지만, 이것이 구조물의 강도나 안전을 보장한다는 뜻은 아니다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>τ=Jᵀw인데 왜 힘을 구하려고 항상 Jᵀ를 역행렬로 만들 수는 없을까?</p><details><summary>답과 해설 보기</summary><p>J가 정사각·비특이인 경우가 아닐 수 있다. 랭크가 줄거나 여유 자유도가 있으면 유일한 역해가 없을 수 있고, 접촉 제약과 구조 반력까지 구분해야 한다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture08.html">Stanford SEE: 8강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout4_Jacobian.pdf">강의노트: handout4_Jacobian.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-07.html">← 7강</a> · <a rel="next" href="lecture-09.html">9강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

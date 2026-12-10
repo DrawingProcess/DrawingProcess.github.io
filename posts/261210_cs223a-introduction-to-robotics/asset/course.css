@@ -1,0 +1,12 @@
+/* Local additions to the shared research-note template. */
+.equation { background: #f5f6f9; color: #252525; padding: 1rem; margin: 1rem 0; font-size: .96rem; line-height: 1.8; overflow-x: auto; white-space: pre; border-left: 2px solid #bcc7d4; }
+.lecture-navigation { margin: 1rem 0 1.5rem; line-height: 2; }
+.research-note details { margin: 1rem 0; padding: .75rem 1rem; border: 1px solid #d9dee5; }
+.research-note summary { cursor: pointer; }
+.research-note summary:focus-visible, .equation:focus-visible { outline: 2px solid #2068a8; outline-offset: 3px; }
+.research-note details p { margin-top: .75rem; }
+.research-note h1 { overflow-wrap: anywhere; }
+@media (max-width: 575px) { .equation { font-size: .85rem; padding: .75rem; } }
+
+/* Keep wrapped lecture titles clickable across their full text column. */
+.research-note .note-table th > a { display: block; }

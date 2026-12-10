@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="자유 공간에서 손을 옮기는 제어만으로는 벽을 닦거나 물체를 함께 드는 작업을 설명할 수 없다. 환경의 제약과 내부 힘을 함께 다룬다.">
+    <title>CS223A 16강: 접촉·힘 제어·안전한 로봇과 전신 제어 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-15.html">← 15강</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 16강</p><h1>16. 접촉·힘 제어·안전한 로봇과 전신 제어</h1><p class="lead">자유 공간에서 손을 옮기는 제어만으로는 벽을 닦거나 물체를 함께 드는 작업을 설명할 수 없다. 환경의 제약과 내부 힘을 함께 다룬다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#compliance">위치 이득을 없앤 방향에서는 무엇이 남는가</a></li><li><a href="#force">명령한 힘과 접촉에서 측정한 힘은 다르다</a></li><li><a href="#hybrid">접촉 법선은 힘으로, 접선은 운동으로 다룬다</a></li><li><a href="#safety">충돌은 제어 코드만으로 해결되지 않는다</a></li><li><a href="#whole-body">작업·자세·접촉의 우선순위</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="compliance"><h2>위치 이득을 없앤 방향에서는 무엇이 남는가</h2><p>강의는 한 축의 위치 복원 이득을 0으로 두어 그 방향으로 쉽게 움직일 수 있게 하는 compliance 설명에서 출발한다. 가상의 질량과 감쇠는 남아 있을 수 있다. ‘순응한다’는 말은 제어를 끈다는 뜻이 아니라 방향별 운동·힘 특성을 설계한다는 뜻이다.</p><p>작업 공간의 작은 변위에서 힘이 K_xδx와 대응하고 δx≈Jδq라면 관절에서의 강성 관계는 K_q≈JᵀK_xJ로 쓸 수 있다. 이 단순 식은 국소 선형화와 해당 평형 조건을 전제로 한다. 유한한 초기 접촉 힘이 있는 일반적인 경우에는 기하 변화에 따른 추가 강성 항도 고려해야 한다.</p></section>
+<section id="force"><h2>명령한 힘과 접촉에서 측정한 힘은 다르다</h2><p>마찰이 있는 기구에 1 N을 명령해도 실제 접촉 힘은 다를 수 있다. 강의는 힘 센서와 탄성 접촉 모델을 이용해 힘 피드백이 필요한 이유를 설명한다. 간단히 환경을 강성 k_s인 스프링으로 놓으면 f_s=k_sx이고 mẍ+k_sx=f이다.</p><pre class="equation" tabindex="0" role="region" aria-label="탄성 접촉의 힘 동역학">f_s = k_s x
+(m/k_s) f̈_s + f_s = f</pre><p>이 식은 질량 m과 환경 강성이 일정하고 감쇠·마찰을 생략한 1차원 모델이다. 정적 평형에서 f_s=f여도 움직이는 동안에는 관성 때문에 둘이 다를 수 있다. 같은 힘 제어기를 다른 재질에 적용하면 접촉 강성의 변화가 폐루프 응답을 바꾼다.</p></section>
+<section id="hybrid"><h2>접촉 법선은 힘으로, 접선은 운동으로 다룬다</h2><p>평평한 표면을 닦는 작업에서는 표면을 따라 이동하면서 법선 방향의 압력을 유지하고 싶다. 같은 방향에 대해 강한 위치 제어와 다른 힘 목표를 동시에 독립적으로 요구하면 충돌할 수 있다. 강의는 작업의 구속 방향과 자유 방향을 나눠 운동과 힘을 합치는 관점을 설명한다.</p><p>보충 표기로 작업 좌표에서 선택 행렬 S_f, S_m을 정의하고 F= S_mF_motion+S_fF_force처럼 역할을 나눌 수 있다. 어떤 축을 선택할지는 월드의 z축이 아니라 실제 접촉면과 도구의 관계로 정해야 한다. 곡면이나 조립 작업에서는 접촉 상태가 달라짐에 따라 이 관계도 변한다.</p></section>
+<section id="safety"><h2>충돌은 제어 코드만으로 해결되지 않는다</h2><p>강의 후반은 사람과 같은 공간에서 움직이는 로봇의 관성, 기구 강성, 구동 구조를 다룬다. 큰 감속기의 반사 관성과 무거운 링크는 충돌 순간의 반응에 영향을 준다. 작은 고대역폭 구동기와 큰 저주파 구동기를 분리하는 설계, 탄성을 이용한 충격 전달의 분리 같은 예제가 소개된다.</p><p>당시 강의의 충돌 위험 수치나 시연은 특정 모델과 가정의 설명이다. 이 글에서는 현재의 안전 인증 기준이나 보편적인 인체 허용 한계로 옮기지 않는다. 안전한 상호작용에는 구조 설계, 감지, 접촉 제어와 운용 조건이 함께 필요하다.</p></section>
+<section id="whole-body"><h2>작업·자세·접촉의 우선순위</h2><p>여유 자유도를 가진 로봇은 손의 작업을 수행하면서 남는 운동으로 자세를 바꿀 수 있다. 강의는 작업을 방해하지 않는 null space를 이용해 자세를 다루는 구조를 설명하고, 관절 한계와 장애물 같은 제약이 더 높은 우선순위를 가져야 한다고 강조한다.</p><p>두 팔이 한 물체를 들면 물체를 움직이는 합력과 서로 밀고 당기는 내부 힘을 구분해야 한다. 다리로 지면을 지지하는 전신 로봇도 접촉 제약을 만족하면서 몸을 움직여야 한다. 운동학적으로 제약을 만족시켜도 마찰 원뿔, 지지 조건, 토크 한계를 위반하면 실제 동작은 성립하지 않는다. 이 마지막 조건들은 강의의 전신 제어 논의를 읽기 위한 보충 점검이다.</p><p>16강에서 다시 만나는 질문은 1강과 같다. 손의 목표를 정한 뒤 나머지 몸을 어떻게 움직일 것인가. 이제는 좌표 변환, 자코비안, 동역학, 피드백과 접촉이라는 언어로 이 문제를 구체적으로 적을 수 있다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>벽을 누르는 작업에서 위치 목표를 벽 안쪽으로 더 넣으면 원하는 힘을 정확히 얻을까?</p><details><summary>답과 해설 보기</summary><p>환경 강성과 위치 오차, 마찰·관성에 따라 힘이 달라진다. 위치 명령만으로 정확한 접촉 힘을 보장하기 어렵고, 힘 센싱과 적절한 접촉 모델·피드백이 필요하다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture16.html">Stanford SEE: 16강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf">강의노트: handout8_Control.pdf</a> · PDF 페이지 13–14</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-15.html">← 15강</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

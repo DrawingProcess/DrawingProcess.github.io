@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="행렬 곱의 순서는 로봇에서 실제 의미를 갖는다. 자세를 각도로 줄여 표현할 때에는 또 다른 종류의 특이점이 생긴다.">
+    <title>CS223A 03강: 변환의 합성·오일러각·쿼터니언 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-02.html">← 2강</a> · <a rel="next" href="lecture-04.html">4강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 03강</p><h1>03. 변환의 합성·오일러각·쿼터니언</h1><p class="lead">행렬 곱의 순서는 로봇에서 실제 의미를 갖는다. 자세를 각도로 줄여 표현할 때에는 또 다른 종류의 특이점이 생긴다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#composition">좌표계 이름이 행렬 곱의 순서를 정한다</a></li><li><a href="#angles">고정축 회전과 움직이는 축 회전은 다르다</a></li><li><a href="#quaternion">네 성분을 쓰되 단위 길이를 유지한다</a></li><li><a href="#example">보충 계산: z축 90° 회전</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="composition"><h2>좌표계 이름이 행렬 곱의 순서를 정한다</h2><p>C에서 적은 점을 A로 옮기려면 C→B, B→A를 차례로 적용한다. 열벡터 표기에서 ᴬTᶜ = ᴬTᴮ ᴮTᶜ가 된다. 오른쪽 행렬이 먼저 작용한다. 가운데 B가 이어지는지 확인하면 무작정 행렬을 곱하는 실수를 줄일 수 있다. 카메라–베이스–손–공구 사이의 관계도 같은 규칙을 따른다.</p><pre class="equation" tabindex="0" role="region" aria-label="변환의 합성과 역변환">ᴬTᶜ = ᴬTᴮ ᴮTᶜ
+T = [R p; 0 1]  →  T⁻¹ = [Rᵀ −Rᵀp; 0 1]</pre><p>역변환에서 위치를 단순히 −p로 바꾸면 안 된다. 원점을 되돌리는 이동도 새 좌표 기준으로 표현해야 하므로 −Rᵀp가 된다. 닫힌 좌표계 고리를 따라 변환을 모두 곱했을 때 항등행렬이 나오는지도 유용한 점검이다.</p></section>
+<section id="angles"><h2>고정축 회전과 움직이는 축 회전은 다르다</h2><p>강의는 고정된 축을 기준으로 차례로 회전하는 fixed angles와, 앞선 회전으로 옮겨진 축을 기준으로 하는 Euler angles를 구분한다. ‘roll, pitch, yaw’라고만 쓰면 축 순서와 능동·수동 해석이 빠져 있다. 여기서는 보충 예제의 규약을 R = Rz(ψ)Ry(θ)Rx(φ)로 고정한다. 다른 순서를 쓰는 시스템의 숫자를 그대로 대입하면 같은 자세가 나오지 않는다.</p><p>이 ZYX 표현에서 θ = ±90°이면 첫 축과 마지막 축의 효과를 분리하기 어려워진다. 실제 강체가 회전 능력을 잃은 것이 아니라, 세 각으로 자세를 적는 좌표 표현이 특이해진 것이다. 7–8강의 기구학적 특이점은 로봇이 특정 순간 운동 방향을 만들 수 없는 현상이며, 이 둘은 구별해야 한다.</p></section>
+<section id="quaternion"><h2>네 성분을 쓰되 단위 길이를 유지한다</h2><p>강의의 Euler parameters는 단위 쿼터니언으로 이해할 수 있다. 이 글에서는 스칼라를 먼저 쓰는 qᵣ = (w, u) 규약을 쓴다. 회전축 n이 단위벡터이고 회전각이 α라면 w = cos(α/2), u = n sin(α/2)이다. 로봇 관절 좌표 q와 혼동하지 않도록 여기서는 qᵣ로 표시한다.</p><pre class="equation" tabindex="0" role="region" aria-label="단위 쿼터니언의 회전 표현">w² + uᵀu = 1
+R = (w² − uᵀu)I + 2uuᵀ + 2w[u]×
+qᵣ와 −qᵣ는 같은 회전을 나타낸다.</pre><p>쿼터니언은 오일러각과 같은 국소 좌표의 짐벌락을 피하지만 제약과 부호의 중복이 남는다. 강의는 행렬에서 파라미터를 복원할 때 작은 성분으로 나누지 않도록 더 큰 성분을 선택하는 계산상의 고려도 다룬다. ‘특이점이 없으니 아무 처리도 필요 없다’는 뜻은 아니다.</p></section>
+<section id="example"><h2>보충 계산: z축 90° 회전</h2><p>축 n = (0, 0, 1), 각 α = 90°이면 qᵣ = (√2/2, 0, 0, √2/2)이다. 이 값으로 만든 행렬은 2강의 Rz(90°)와 같아야 한다. 두 표현을 서로 변환한 뒤 행렬 오차와 단위 길이를 확인하면 코드의 성분 순서를 검증할 수 있다.</p><p>자세를 보간할 때 회전행렬 원소를 각각 직선 보간하면 중간 결과가 회전행렬이 아닐 수 있다. 이는 단위축의 제약을 생각하면 알 수 있다. 강의의 자세 표현을 궤적 생성에 연결할 때 먼저 확인할 부분이다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>오일러각의 특이점에서 로봇의 자코비안도 반드시 특이해질까?</p><details><summary>답과 해설 보기</summary><p>그렇지 않다. 자세를 표현하는 좌표의 특이점과 기구의 순간 운동 능력이 줄어드는 특이점은 다르다. 기하 자코비안의 랭크와 자세 표현의 미분 변환을 따로 확인해야 한다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture03.html">Stanford SEE: 3강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout2_Kinematics-1.pdf">강의노트: handout2_Kinematics-1.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-02.html">← 2강</a> · <a rel="next" href="lecture-04.html">4강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

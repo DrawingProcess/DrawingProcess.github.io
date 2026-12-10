@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="앞에서 구한 자코비안을 링크의 질량중심마다 만들면 로봇 전체의 운동 에너지를 관절 속도로 표현할 수 있다.">
+    <title>CS223A 12강: 질량 행렬·Coriolis·중력 항의 구성 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-11.html">← 11강</a> · <a rel="next" href="lecture-13.html">13강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 12강</p><h1>12. 질량 행렬·Coriolis·중력 항의 구성</h1><p class="lead">앞에서 구한 자코비안을 링크의 질량중심마다 만들면 로봇 전체의 운동 에너지를 관절 속도로 표현할 수 있다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#mass">각 링크의 에너지를 더해 M을 만든다</a></li><li><a href="#velocity">속도 항은 질량 행렬의 변화에서 나온다</a></li><li><a href="#example">보충 유도: 회전–직동 기구</a></li><li><a href="#checks">동역학 식의 검산</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="mass"><h2>각 링크의 에너지를 더해 M을 만든다</h2><p>링크 i의 질량중심 속도를 vᶜᵢ=Jvᵢq̇, 각속도를 ωᵢ=Jωᵢq̇로 쓴다. 말단의 자코비안 하나를 모든 링크에 쓰는 것이 아니라 각 링크의 질량중심과 회전에 맞는 자코비안이 필요하다. 모든 관성과 속도는 같은 좌표 기준으로 표현한다.</p><pre class="equation" tabindex="0" role="region" aria-label="질량 행렬의 구성">K = Σᵢ (½mᵢ vᶜᵢᵀvᶜᵢ + ½ωᵢᵀIᵢωᵢ)
+  = ½q̇ᵀ M(q) q̇
+M(q) = Σᵢ (mᵢJvᵢᵀJvᵢ + JωᵢᵀIᵢJωᵢ)</pre><p>유효한 독립 좌표와 양의 관성으로 구성한 모델에서 M은 대칭 양의 정부호다. 대각 원소는 다른 관절의 속도를 0으로 두었을 때 해당 관절 속도에 대한 에너지 계수를 나타낸다. 비대각 원소는 관절 운동의 결합을 나타낸다. 대각 항만 남기면 이 결합을 무시하는 근사가 된다.</p></section>
+<section id="velocity"><h2>속도 항은 질량 행렬의 변화에서 나온다</h2><p>M이 자세에 따라 바뀌기 때문에 Lagrange 식을 전개하면 q̇의 제곱과 서로 다른 속도의 곱이 나타난다. 강의는 이를 원심 항과 Coriolis 항으로 나누어 보고 Christoffel 기호로 묶는다. 여기서는 계수의 인덱스를 다음처럼 정의한다.</p><pre class="equation" tabindex="0" role="region" aria-label="속도 의존 항">Γᵢⱼₖ = ½(∂Mᵢⱼ/∂qₖ + ∂Mᵢₖ/∂qⱼ − ∂Mⱼₖ/∂qᵢ)
+cᵢ = ΣⱼΣₖ Γᵢⱼₖ q̇ⱼq̇ₖ
+gᵢ = ∂U/∂qᵢ</pre><p>같은 q에서 속도를 두 배로 하면 이 이상적인 속도 항은 네 배로 커진다. 중력 항은 속도와 무관하다. 따라서 느린 실험에서 잘 맞는 모델이 빠른 움직임에서도 같은 오차를 보인다고 가정할 수 없다.</p></section>
+<section id="example"><h2>보충 유도: 회전–직동 기구</h2><p>질점 m이 원점에서 반경 r만큼 떨어져 있고 θ 방향으로 회전한다고 하자. 관절 순서를 q=(θ,r), 중력은 이 평면에 작용하지 않는다고 둔다. 운동 에너지는 K=½m(ṙ²+r²θ̇²)이다.</p><pre class="equation" tabindex="0" role="region" aria-label="회전 직동 기구의 동역학">M = diag(mr², m)
+τ_θ = mr²θ̈ + 2mrṙθ̇
+f_r = mr̈ − mrθ̇²</pre><p>회전하면서 반경을 늘리면 각운동량 변화 때문에 회전축에 추가 토크가 필요하다. 반대로 반경 방향에는 회전에 따른 원심 효과를 지탱하는 힘이 필요하다. 이 예제는 강의의 회전–직동 구조를 단순화한 것으로 실제 링크의 관성과 오프셋은 생략했다.</p></section>
+<section id="checks"><h2>동역학 식의 검산</h2><p>M의 대칭성을 확인하고, 임의의 0이 아닌 속도 u에 대해 uᵀMu가 양수인지 본다. q̇=0에서 c가 0이 되는지, 중력이 없는 모델에서 g가 0인지도 확인한다. 단위도 중요하다. 회전–회전 성분과 직동–직동 성분은 같은 단위를 갖지 않을 수 있지만, 최종 Mq̈의 각 행은 해당 관절의 토크 또는 힘 단위를 가져야 한다.</p><p>보충으로 보존계의 에너지 변화를 검사할 수도 있다. 외부 입력과 마찰이 없는데 수치 시뮬레이션의 에너지가 계속 증가하면 모델의 부호, 적분 시간 간격 또는 수치 적분법을 점검한다. 에너지 오차 하나만으로 식의 모든 항이 맞다고 증명할 수는 없다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>질량 행렬 M의 대각 원소만 남겨도 항상 정확할까?</p><details><summary>답과 해설 보기</summary><p>아니다. 일반적인 다관절 로봇에는 비대각 결합이 있다. 특정 구조나 근사 조건에서 작아질 수 있지만, 빠른 동시 운동에서는 결합 토크가 중요할 수 있다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture12.html">Stanford SEE: 12강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout7_Dynamics.pdf">강의노트: handout7_Dynamics.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-11.html">← 11강</a> · <a rel="next" href="lecture-13.html">13강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

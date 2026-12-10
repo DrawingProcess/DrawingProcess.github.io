@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="빠르게 반응하도록 이득을 높이는 데는 물리적 한계가 있다. 외란과 모델 오차, 모터 관성까지 포함해 폐루프를 읽는다.">
+    <title>CS223A 14강: PD·PID·모델 보상과 구동기의 유효 관성 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-13.html">← 13강</a> · <a rel="next" href="lecture-15.html">15강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 14강</p><h1>14. PD·PID·모델 보상과 구동기의 유효 관성</h1><p class="lead">빠르게 반응하도록 이득을 높이는 데는 물리적 한계가 있다. 외란과 모델 오차, 모터 관성까지 포함해 폐루프를 읽는다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#limits">이득을 크게 하면 오차만 줄어드는 것이 아니다</a></li><li><a href="#partition">모델 항과 피드백 항을 나눠 설계한다</a></li><li><a href="#integral">정상상태 오차와 적분의 역할</a></li><li><a href="#motor">기어비는 모터 관성을 제곱으로 반사한다</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="limits"><h2>이득을 크게 하면 오차만 줄어드는 것이 아니다</h2><p>강의는 단일 질량의 PD 응답을 시연하며 위치 이득과 감쇠의 효과를 비교한다. k_p를 키우면 같은 외력에 대한 변위는 줄어들 수 있다. 그러나 실제 로봇은 링크와 전달장치가 완전히 강체가 아니고 센서·구동 지연과 샘플링 주기도 있다. 높은 이득이 유연 모드를 자극하면 진동과 불안정이 나타날 수 있다.</p><p>따라서 단순 2차 모델에서 얻은 목표 ω가 모터와 센서가 구현할 수 있는 대역폭 안에 있는지 봐야 한다. 강의노트의 대역폭 관련 경험적 조건은 설계의 단서이며, 모든 로봇에 그대로 적용하는 안전 한계가 아니다.</p></section>
+<section id="partition"><h2>모델 항과 피드백 항을 나눠 설계한다</h2><p>강의의 control partitioning은 mẍ+b(x,ẋ)=f에서 알려진 비선형 항을 보상하고 가속도에 대응하는 입력을 따로 만드는 방식이다. f= m̂u+b̂로 두면 모델이 정확할 때 ẍ=u가 된다. 이 가상 단위 질량에 목표 가속도와 위치·속도 오차 피드백을 넣는다.</p><pre class="equation" tabindex="0" role="region" aria-label="모델 보상 추종 제어">e = x − x_d
+u = ẍ_d − k′_v ė − k′_p e
+f = m̂u + b̂
+정확한 모델: ë + k′_v ė + k′_p e = 0</pre><p>목표 가속도만 넣으면 초기 오차와 모델 오차가 누적될 수 있다. 피드백은 이 차이를 줄이기 위해 남아 있어야 한다. 여러 관절에서는 질량 하나가 M(q), 보상 항이 c와 g로 확장된다.</p></section>
+<section id="integral"><h2>정상상태 오차와 적분의 역할</h2><p>단일 질량의 PD 제어에 일정한 미보상 외란 d가 더해진다면 정지 상태에서 k_p e_ss=d가 된다. P 이득을 높이면 오차 크기를 줄일 수 있지만 0으로 만드는 것과는 다르다. 적분 항은 지속되는 오차를 누적해 상수 외란을 상쇄하는 입력을 만든다.</p><pre class="equation" tabindex="0" role="region" aria-label="PID 제어의 보충 표기">f = −k_p e − k_v ė − k_i ∫e dt
+단일 이상 모델의 특성식: ms³+k_v s²+k_p s+k_i=0</pre><p>양의 이득만으로 이 3차 시스템의 안정성이 자동 보장되는 것은 아니다. 예를 들어 이상 모델의 안정 조건에는 k_vk_p&gt;mk_i가 포함된다. 실제 포화 상태에서 오차를 계속 적분하면 windup이 생길 수 있으므로 적분 제한과 상태 초기화 같은 구현 대책이 필요하다. 이 조건과 구현 설명은 강의의 경고를 풀어 쓴 보충 내용이다.</p></section>
+<section id="motor"><h2>기어비는 모터 관성을 제곱으로 반사한다</h2><p>모터 각속도가 링크 각속도의 N배라면 모터의 운동 에너지는 ½I_m(Nq̇)²이다. 링크에서 보는 모터의 관성 기여는 N²I_m이고, 단순한 1자유도 모델의 유효 관성은 I_eff=I_l+N²I_m이다. 강의가 이 항을 강조하는 이유는 기어비를 키워 토크를 얻을 때 반응성과 접촉 특성도 함께 달라지기 때문이다.</p><p>보충 예제로 I_l=0.02 kg·m², I_m=0.0001 kg·m², N=10이면 I_eff=0.03 kg·m²이다. N=20이면 0.06 kg·m²가 된다. 전달 효율·탄성·마찰을 생략한 계산이지만, 모터 자체가 작다는 이유만으로 관성 영향을 무시할 수 없음을 보여준다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>중력 보상을 넣었다면 적분 제어가 항상 불필요할까?</p><details><summary>답과 해설 보기</summary><p>모델이 정확하고 다른 상수 외란이 없다면 중력에 의한 정적 오차는 줄일 수 있다. 그러나 페이로드 오차, 마찰 등은 남을 수 있다. 반대로 적분을 넣는다고 모든 모델 오차와 포화 문제가 해결되지는 않는다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture14.html">Stanford SEE: 14강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout8_Control.pdf">강의노트: handout8_Control.pdf</a> · PDF 페이지 5–7</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-13.html">← 13강</a> · <a rel="next" href="lecture-15.html">15강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="순기구학의 중간 결과에 이미 자코비안의 재료가 들어 있다. 각 관절축의 운동 기여를 열 단위로 읽는다.">
+    <title>CS223A 07강: 관절축으로 자코비안을 직접 만들기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-06.html">← 6강</a> · <a rel="next" href="lecture-08.html">8강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 07강</p><h1>07. 관절축으로 자코비안을 직접 만들기</h1><p class="lead">순기구학의 중간 결과에 이미 자코비안의 재료가 들어 있다. 각 관절축의 운동 기여를 열 단위로 읽는다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#columns">회전 관절과 직동 관절은 서로 다른 열을 만든다</a></li><li><a href="#frames">축은 자기 좌표계에서는 항상 (0, 0, 1)이다</a></li><li><a href="#stanford">Stanford 팔에서 손목의 선속도 열이 0인 이유</a></li><li><a href="#rank">열이 겹치는 자세를 눈으로 찾는다</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="columns"><h2>회전 관절과 직동 관절은 서로 다른 열을 만든다</h2><p>모든 벡터를 같은 베이스 좌표로 표현하자. zᵢ를 관절 i의 단위축, pᵢ를 그 축 위의 한 점, pᴱ를 작업점으로 두면 다음과 같이 기하 자코비안을 만들 수 있다. 이 강의의 zᵢ 인덱스 규약을 따르며, zᵢ₋₁를 관절 i의 축으로 쓰는 다른 교재와 섞지 않는다.</p><pre class="equation" tabindex="0" role="region" aria-label="관절별 기하 자코비안 열">회전 관절:  Jᵢ = [ zᵢ × (pᴱ − pᵢ) ; zᵢ ]
+직동 관절:  Jᵢ = [ zᵢ                 ; 0  ]
+J = [ J₁ J₂ … Jₙ ]</pre><p>회전축에서 작업점까지의 거리가 회전으로 생기는 선속도를 결정한다. 각속도 기여는 축 자체다. 직동 관절은 축 방향 선속도만 더하고 각속도는 만들지 않는다. 이 두 규칙으로 6×n 행렬의 각 열을 채운다.</p></section>
+<section id="frames"><h2>축은 자기 좌표계에서는 항상 (0, 0, 1)이다</h2><p>축을 베이스에서 계산하려면 순기구학 중간 회전행렬의 세 번째 열을 사용한다. pᵢ도 같은 중간 변환의 위치 부분이다. zᵢ만 로컬 좌표로 두고 pᴱ−pᵢ를 베이스 좌표로 두면 외적은 물리적 의미가 없어진다.</p><pre class="equation" tabindex="0" role="region" aria-label="같은 점의 자코비안 좌표 변환">ᴬJ = diag(ᴬRᴮ, ᴬRᴮ) ᴮJ
+단, 같은 물리적 점의 v와 ω를 서로 다른 축으로 표현할 때.</pre><p>이 식은 작업점을 옮기는 식과 다르다. 좌표축만 바꾸면 회전 블록으로 충분하지만, 공구 끝으로 기준점을 바꾸면 선속도에 레버암 효과가 추가된다. 이 차이는 다음 강의에서 다룬다.</p></section>
+<section id="stanford"><h2>Stanford 팔에서 손목의 선속도 열이 0인 이유</h2><p>작업점을 세 손목축의 교점에 놓으면 그 점은 각 손목축 위에 있다. 따라서 zᵢ×(pᴱ−pᵢ)=0이고 손목 관절은 그 점의 선속도에 기여하지 않는다. 그렇다고 손목 관절이 아무 일도 하지 않는 것은 아니다. Jω에는 회전축이 들어 있으므로 방향을 바꾼다.</p><p>공구 끝이 교점에서 떨어져 있으면 같은 관절의 Jv 열은 0이 아닐 수 있다. ‘손목 관절은 위치에 영향을 주지 않는다’는 문장은 어느 작업점을 택했는지 붙여서 써야 정확하다.</p></section>
+<section id="rank"><h2>열이 겹치는 자세를 눈으로 찾는다</h2><p>두 회전축이 같은 직선 위에 놓이고 같은 작업점에 대해 동일한 운동을 만들면 두 열이 종속된다. Stanford 팔의 손목 정렬이 대표적인 예다. 이때 관절 수는 그대로지만 만들 수 있는 독립적인 순간 운동의 수는 줄어든다.</p><p>보충 점검으로 각 열을 한 관절의 단위 운동으로 시각화해 보면 좋다. 직동축의 아래 3개 성분이 0인지, 손목 교점의 위 3개 성분이 0인지, 기준 좌표를 바꿔도 랭크가 유지되는지를 확인한다. 행렬 전체를 전개하기 전에도 기구를 보고 예상할 수 있는 성질들이다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>직동 관절의 자코비안 아래쪽 세 성분은 왜 0일까?</p><details><summary>답과 해설 보기</summary><p>해당 관절의 독립 운동은 회전을 추가하지 않고 축 방향 병진만 더하기 때문이다. 그 앞 관절들이 만드는 회전은 다른 열에 이미 포함된다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture07.html">Stanford SEE: 7강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout4_Jacobian.pdf">강의노트: handout4_Jacobian.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-06.html">← 6강</a> · <a rel="next" href="lecture-08.html">8강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

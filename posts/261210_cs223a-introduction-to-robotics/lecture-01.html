@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="손을 목표 위치로 옮기는 동작 하나에도 좌표 표현, 속도, 힘, 피드백이 함께 들어간다. 첫 강의는 이 계산들이 어떤 순서로 연결되는지 보여준다.">
+    <title>CS223A 01강: 로봇을 움직이는 문제를 어떻게 나눌 것인가 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="next" href="lecture-02.html">2강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 01강</p><h1>01. 로봇을 움직이는 문제를 어떻게 나눌 것인가</h1><p class="lead">손을 목표 위치로 옮기는 동작 하나에도 좌표 표현, 속도, 힘, 피드백이 함께 들어간다. 첫 강의는 이 계산들이 어떤 순서로 연결되는지 보여준다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#model">관절 센서가 알려주는 것과 손의 위치는 다르다</a></li><li><a href="#chain">위치에서 토크까지 이어지는 계산</a></li><li><a href="#example">보충 예제: 컵을 집는 동작의 계산 순서</a></li><li><a href="#scope">2008년 사례를 읽는 기준</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="model"><h2>관절 센서가 알려주는 것과 손의 위치는 다르다</h2><p>강의는 휴머노이드의 손을 다른 위치로 옮기는 문제에서 시작한다. 엔코더는 관절의 회전각이나 이동량을 측정한다. 그러나 우리가 지시하고 싶은 것은 ‘관절 2를 몇 도 돌려라’가 아니라 ‘손을 이 위치에 놓아라’인 경우가 많다. 관절 측정값을 손의 위치와 자세로 바꾸려면 링크 길이와 관절 연결을 표현하는 모델이 필요하다.</p><p>관절 좌표를 q, 작업에 필요한 좌표를 x라고 하면 순기구학은 x = f(q)이다. 반대로 주어진 x에서 q를 찾는 역기구학에는 해가 없거나 여러 개일 수 있다. 자유도가 많은 로봇은 같은 손 위치를 유지하면서 팔꿈치와 몸통을 움직일 수 있으므로, 손의 목표만으로 전신 자세가 하나로 결정되지 않는다. 강의가 작업 공간 관점을 반복해서 강조하는 이유다.</p></section>
+<section id="chain"><h2>위치에서 토크까지 이어지는 계산</h2><p>기구학은 어디에 있는지와 어떻게 움직이는지를 다룬다. 위치 관계를 미분하면 관절 속도와 손의 속도를 연결하는 자코비안 J(q)가 나온다. 동역학은 그 운동을 만드는 토크를 계산한다. 제어는 측정한 상태와 목표의 차이를 보고 모터 입력을 계속 수정한다. 이 네 가지를 같은 문제의 서로 다른 단계로 읽으면 이후의 수식이 따로 놀지 않는다.</p><pre class="equation" tabindex="0" role="region" aria-label="로봇 모델의 계산 연결">q → f(q) = x
+q̇ → J(q)q̇ = 손의 선속도·각속도
+(q, q̇, q̈) → 동역학 모델 → 관절 토크 τ
+목표와 측정값의 차이 → 피드백 → 다음 τ</pre><p>힘도 같은 연결 안에 있다. 손으로 벽을 누르는 작업에서는 위치를 계속 더 안쪽으로 명령하는 것만으로 원하는 힘을 얻기 어렵다. 접촉이 생기면 자유 공간에서의 운동과 달리 환경의 제약과 반력이 나타난다. 첫 강의는 이 문제를 뒤의 힘 제어와 연결해 예고한다.</p></section>
+<section id="example"><h2>보충 예제: 컵을 집는 동작의 계산 순서</h2><p>카메라가 컵의 위치를 알려주었다고 가정하자. 먼저 카메라 좌표를 로봇 베이스 좌표로 바꾼다. 그다음 손의 접근 위치를 정하고, 도달 가능한 관절 자세나 순간 속도를 계산한다. 움직이는 동안에는 관절 오차를 보정한다. 컵과 접촉한 뒤에는 미끄러지지 않으면서 컵을 손상시키지 않을 힘을 다뤄야 한다. 이 예제는 강의 내용을 연결하기 위한 설명이며, 강의의 컵 집기 실험 결과는 아니다.</p><p>‘물체를 알아봤다’와 ‘물체를 조작할 수 있다’ 사이에는 이 계산 전체가 남아 있다. 이후 비전 특강을 읽을 때에도 검출 결과의 좌표계와 오차가 제어 입력에 어떻게 들어가는지 함께 봐야 한다.</p></section>
+<section id="scope"><h2>2008년 사례를 읽는 기준</h2><p>도입부에는 수술 로봇, 원격 조작, 외골격, 인간 동작 모델링과 여러 역사적 영상이 등장한다. 이 글에서는 그 사례를 당시 강의의 문제 설정으로 읽는다. 오래된 시연의 성능을 현재 제품의 성능처럼 옮기거나, 오늘의 학습 기반 로봇이 이 수업에서 다뤄졌다고 해석하지 않는다. 여기서 익힐 것은 개별 로봇의 순위가 아니라 움직임을 모델링하는 언어다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>손의 위치를 알아도 왜 모터 토크를 바로 정할 수 없을까?</p><details><summary>답과 해설 보기</summary><p>같은 위치에서도 속도·목표 가속도·질량 분포·중력·접촉 조건이 다를 수 있다. 위치 관계만으로는 운동을 만드는 힘이 정해지지 않으며, 동역학과 피드백이 필요하다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture01.html">Stanford SEE: 1강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout1_CourseInfo.pdf">강의노트: handout1_CourseInfo.pdf</a> · PDF 페이지 1–2</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="next" href="lecture-02.html">2강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

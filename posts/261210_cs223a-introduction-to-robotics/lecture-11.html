@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="같은 팔도 자세와 속도가 달라지면 필요한 토크가 달라진다. 동역학은 그 차이를 질량·관성·에너지로 설명한다.">
+    <title>CS223A 11강: Newton–Euler와 Lagrange 동역학 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-10.html">← 10강</a> · <a rel="next" href="lecture-12.html">12강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 11강</p><h1>11. Newton–Euler와 Lagrange 동역학</h1><p class="lead">같은 팔도 자세와 속도가 달라지면 필요한 토크가 달라진다. 동역학은 그 차이를 질량·관성·에너지로 설명한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#equation">질량 하나 대신 자세에 따라 바뀌는 행렬</a></li><li><a href="#inertia">관성 텐서는 어느 점과 축에서 측정했는가</a></li><li><a href="#newton">Newton–Euler: 앞으로 운동을 전파하고 뒤로 힘을 모은다</a></li><li><a href="#lagrange">Lagrange: 전체 에너지에서 관절 방정식을 얻는다</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="equation"><h2>질량 하나 대신 자세에 따라 바뀌는 행렬</h2><p>강의는 팔을 펴고 접을 때 관절에서 느끼는 관성이 달라지는 예로 시작한다. 질량은 같아도 회전축으로부터 질량이 얼마나 떨어져 있는지가 바뀌기 때문이다. 여러 관절이 연결된 로봇에서는 한 관절의 가속도가 다른 관절의 토크 요구에도 영향을 준다.</p><pre class="equation" tabindex="0" role="region" aria-label="관절 공간 동역학">M(q)q̈ + c(q,q̇) + g(q) = τ
+M: 질량 행렬, c: 속도 의존 항, g: 중력 항
+외력·마찰은 이 기본식 밖에서 따로 추가한다.</pre><p>이 표기는 강의의 V 항을 c 벡터로 적은 것이다. c는 뒤에서 C(q,q̇)q̇로 표현할 수 있지만 C 행렬 자체는 표현 방식에 따라 유일하지 않을 수 있다. 로봇의 힘을 계산할 때 중요한 것은 실제 벡터 c와 부호 규약이다.</p></section>
+<section id="inertia"><h2>관성 텐서는 어느 점과 축에서 측정했는가</h2><p>질량중심 C 주변의 회전 운동 에너지는 ½ωᵀIᶜω다. 대각 원소는 해당 축 주변의 관성, 비대각 원소는 축 사이의 관성 결합을 나타낸다. 질량중심에 원점을 둔다고 모든 비대각 원소가 자동으로 0이 되는 것은 아니다. 대각화에는 주관성축을 선택해야 한다. 이 점은 대본의 구어 설명을 일반화하지 않고 보충한 조건이다.</p><pre class="equation" tabindex="0" role="region" aria-label="관성의 원점 및 좌표 변환">Iᴼ = Iᶜ + m((rᵀr)I₃ − rrᵀ)
+Iᴬ = R Iᴮ Rᵀ  (같은 점, 축만 변환)</pre><p>첫 식은 평행축 정리로 r은 O에서 C까지의 벡터다. 질량중심 오프셋을 바꾸는 것과 좌표축만 회전하는 것을 구분해야 한다. CAD에서 받은 관성을 모델에 넣을 때도 단위, 원점, 축을 함께 확인한다.</p></section>
+<section id="newton"><h2>Newton–Euler: 앞으로 운동을 전파하고 뒤로 힘을 모은다</h2><p>베이스에서 끝으로 각 링크의 속도와 가속도를 전파한다. 각 링크의 질량중심 가속도에서 관성력을 구하고, 각속도·각가속도에서 회전 관성 모멘트를 구한다. 이어 끝 링크부터 베이스로 힘과 모멘트를 전달한다. 각 관절축에 투영하면 회전 관절의 토크, 직동 관절의 힘을 얻는다.</p><pre class="equation" tabindex="0" role="region" aria-label="강체 질량중심의 운동 방정식">f = maᶜ
+nᶜ = Iᶜω̇ + ω×(Iᶜω)</pre><p>이 재귀 계산은 주어진 q, q̇, q̈에 필요한 토크를 얻는 역동역학에 적합하다. ‘역’이라는 말은 역기구학과 다르다. 여기서는 운동을 알고 힘을 구한다는 뜻이다.</p></section>
+<section id="lagrange"><h2>Lagrange: 전체 에너지에서 관절 방정식을 얻는다</h2><p>운동 에너지 K와 위치 에너지 U를 계산해 L=K−U로 두면 d/dt(∂L/∂q̇ᵢ)−∂L/∂qᵢ=τᵢ이다. 내부 관절 반력을 일일이 풀지 않고 일반화 좌표로 운동 방정식을 얻는다. 12강은 이 과정에서 M, c, g를 어떻게 구성하는지 자세히 전개한다.</p><p>보충 예제로 길이 l의 균일한 막대가 한쪽 끝에서 회전하면 I=ml²/3이다. 질량중심 관성 ml²/12에 평행축 항 m(l/2)²을 더하면 같은 결과가 나온다. 수평에서 아래 방향 중력 토크의 크기는 mgl/2이며, 실제 식의 부호는 각도 기준에 따라 정해야 한다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>같은 로봇에서 q̇=0이면 토크도 0일까?</p><details><summary>답과 해설 보기</summary><p>가속 중이면 Mq̈가 필요하고, 정지 중에도 중력을 버텨야 할 수 있다. 속도 항이 0이라는 사실만으로 관성·중력·외력 항까지 사라지지는 않는다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture11.html">Stanford SEE: 11강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout7_Dynamics.pdf">강의노트: handout7_Dynamics.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-10.html">← 10강</a> · <a rel="next" href="lecture-12.html">12강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

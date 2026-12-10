@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Krasimir Kolarov의 강의는 어디로 갈지 정한 경로에 시간과 매끄러움을 부여하는 문제를 다룬다.">
+    <title>CS223A 10강: 궤적 생성: 경유점과 시간 조건 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-09.html">← 9강</a> · <a rel="next" href="lecture-11.html">11강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 10강</p><h1>10. 궤적 생성: 경유점과 시간 조건</h1><p class="lead">Krasimir Kolarov의 강의는 어디로 갈지 정한 경로에 시간과 매끄러움을 부여하는 문제를 다룬다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#spaces">관절 공간에서 부드럽다고 손도 직선으로 움직이지는 않는다</a></li><li><a href="#cubic">위치와 속도 네 조건은 3차식으로 맞춘다</a></li><li><a href="#smooth">경유점 통과와 부드러운 연결은 다르다</a></li><li><a href="#obstacles">궤적을 만들었다면 로봇 전체의 경로를 확인한다</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="spaces"><h2>관절 공간에서 부드럽다고 손도 직선으로 움직이지는 않는다</h2><p>작업 공간의 목표점들을 역기구학으로 관절 좌표로 바꾼 다음 관절 공간에서 보간하면 계산이 비교적 간단하다. 그러나 그 사이 손이 그리는 경로는 일반적으로 직선이 아니다. 반대로 손의 직선 경로를 먼저 정하면 중간 모든 점이 도달 가능한지, 특이점을 지나지 않는지 확인해야 한다.</p><p>강의는 두 끝점이 모두 도달 가능해도 직선 중간이 작업 공간 밖으로 나가거나 특이 자세를 통과할 수 있음을 지적한다. 관절 공간 계획도 충돌과 관절 한계를 자동으로 없애지는 않는다. 어떤 공간에서 보간했는지와 물리적 제약을 만족하는지는 별개의 문제다.</p></section>
+<section id="cubic"><h2>위치와 속도 네 조건은 3차식으로 맞춘다</h2><p>한 관절의 궤적을 q(t)=a₀+a₁t+a₂t²+a₃t³로 놓으면 계수가 네 개다. 시작·끝 위치와 시작·끝 속도의 네 조건을 넣어 계수를 정한다. 양 끝에서 멈추는 특별한 경우에는 정규화 시간 s=t/T로 간단히 쓸 수 있다.</p><pre class="equation" tabindex="0" role="region" aria-label="정지 상태를 잇는 3차 궤적">Δq = q_f − q_0,  s=t/T,  0≤s≤1
+q(t) = q_0 + Δq(3s²−2s³)
+q̇(t) = Δq(6s−6s²)/T
+q̈(t) = Δq(6−12s)/T²</pre><p>보충 예제로 0에서 1 rad까지 2초에 이동하면 중간 속도는 0.75 rad/s이고 시작 가속도는 1.5 rad/s²이다. T를 절반으로 줄이면 같은 경로라도 속도는 두 배, 가속도는 네 배가 된다. 시간을 줄이는 일이 토크 요구와 연결되는 이유다.</p></section>
+<section id="smooth"><h2>경유점 통과와 부드러운 연결은 다르다</h2><p>모든 경유점에서 속도를 0으로 두면 멈췄다 출발하는 동작이 된다. 연속 이동을 원하면 경유점 속도를 정해 구간을 연결해야 한다. 위치와 속도가 이어져도 가속도가 갑자기 바뀔 수 있으므로, 요구하는 연속성의 차수를 구분해야 한다.</p><p>강의의 선형 구간과 포물선 블렌드는 일정 속도 구간 사이를 가속·감속 구간으로 연결한다. 블렌딩하는 위치에서는 지정한 경유점을 정확히 통과하지 않을 수 있다. ‘목표점 주변을 매끄럽게 지나간다’와 ‘그 점을 반드시 통과한다’는 서로 다른 제약이다.</p><p>시작과 끝의 가속도까지 지정하면 조건이 여섯 개가 되어 보통 5차식이 필요하다. 여러 구간을 연결할 때에는 각 구간의 시간뿐 아니라 경계에서 위치·속도·가속도가 일치하는지 검사한다.</p></section>
+<section id="obstacles"><h2>궤적을 만들었다면 로봇 전체의 경로를 확인한다</h2><p>강의 후반은 장애물과 구성 공간을 다룬다. 유한한 크기의 로봇을 점으로 줄여 생각하려면 장애물을 로봇 형상에 맞춰 확장해야 한다. 회전하는 다관절 팔에서는 끝점이 비어 있는 공간을 지나도 팔꿈치나 링크가 부딪힐 수 있다.</p><p>보충 검산으로 각 시각의 q, q̇, q̈를 얻고 관절 범위·속도·가속도 한계와 링크 충돌을 확인한다. 이어 11–12강의 동역학으로 필요한 토크를 계산하면 궤적이 실제 구동 가능한지 판단하는 단계로 넘어갈 수 있다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>3차 궤적으로 두 끝의 위치·속도·가속도를 모두 독립적으로 정할 수 있을까?</p><details><summary>답과 해설 보기</summary><p>일반적으로 불가능하다. 계수는 네 개인데 경계 조건은 여섯 개다. 조건을 줄이거나 5차식 등 더 많은 자유도를 가진 표현이 필요하다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture10.html">Stanford SEE: 10강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout6_Trajectory.pdf">강의노트: handout6_Trajectory.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-09.html">← 9강</a> · <a rel="next" href="lecture-11.html">11강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

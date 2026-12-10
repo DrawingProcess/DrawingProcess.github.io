@@ -31,6 +31,12 @@ Link primary sources at paragraph ends. For videos, link timestamps and distingu
 Keep reported findings and your own analysis identifiable. Attribute images and provide dimensions and useful alt text.
 Replace all bracketed fields and both visible and machine-readable dates.
 
+## Editorial voice
+
+Avoid an AI-slop appearance: write concrete, source-grounded explanations rather than generic praise, inflated claims, repeated conclusions, or formulaic introductions. Use natural prose in the requested language. Let headings describe the actual question or mechanism; vary the structure when the material calls for it instead of filling an identical checklist for every topic. Explain equations with symbols, assumptions, and a worked example where useful. Separate source content from added interpretation, and state source gaps rather than inventing missing details. Do not invent personal experiences or use excessive bold text, decorative emoji, or promotional language.
+
+For a lecture series, create one Posts entry linking to an overview and one internal page per lecture. Preserve the lecture order, provide overview/previous/next navigation, cite the matching transcript and handout, and identify duplicate or incomplete transcripts explicitly. Adapt the research-comparison structure to the course rather than forcing paper metrics onto lecture notes.
+
 ## Posts card thumbnails
 
 Base the thumbnail brief on the finished article's central question, representative task, and main technical idea. Choose a concrete visual that helps readers recognize the topic.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="관절마다 임의의 좌표계를 붙이면 변수가 불필요하게 늘어난다. 축과 공통 법선에 맞춰 프레임을 붙여 직렬 기구를 네 파라미터로 기술한다.">
+    <title>CS223A 04강: DH 파라미터와 순기구학 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-03.html">← 3강</a> · <a rel="next" href="lecture-05.html">5강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 04강</p><h1>04. DH 파라미터와 순기구학</h1><p class="lead">관절마다 임의의 좌표계를 붙이면 변수가 불필요하게 늘어난다. 축과 공통 법선에 맞춰 프레임을 붙여 직렬 기구를 네 파라미터로 기술한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#geometry">링크의 모양보다 관절축의 관계를 먼저 본다</a></li><li><a href="#convention">이 강의의 표기: zᵢ는 관절 i의 축</a></li><li><a href="#attach">프레임을 붙이는 실제 순서</a></li><li><a href="#check">보충 예제: 평면 2R 팔로 결과를 검산하기</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="geometry"><h2>링크의 모양보다 관절축의 관계를 먼저 본다</h2><p>강의에서 링크를 기술하는 출발점은 관절축 사이의 거리와 각도다. 두 축의 공통 법선을 따라 길이 a와 비틀림 α를 정하고, 관절축 방향의 오프셋 d와 회전 θ를 더한다. 회전 관절에서는 θ가 변수이고, 직동 관절에서는 d가 변수다. 나머지 값은 강체 링크의 기하에 의해 정해진다.</p><p>축이 평행하거나 교차하면 프레임 선택에 여지가 남는다. 따라서 그림에 유일한 좌표계가 이미 숨어 있다고 생각하기보다, 규약을 지키면서 계산을 단순하게 만드는 원점과 축을 선택하는 문제로 보아야 한다. 마지막 프레임은 실제 작업점과 도구 방향에 맞게 추가될 수도 있다.</p></section>
+<section id="convention"><h2>이 강의의 표기: zᵢ는 관절 i의 축</h2><p>강의노트의 표는 (αᵢ₋₁, aᵢ₋₁, dᵢ, θᵢ)를 쓴다. 이에 맞춰 이 글에서는 다음 modified DH 형태를 사용한다. 다른 책에서 쓰는 표준 DH의 Rz Tz Tx Rx 순서와 섞으면 같은 표를 넣어도 다른 변환이 나온다. 파라미터 명칭만 맞추지 말고 변환 순서까지 맞춰야 한다.</p><pre class="equation" tabindex="0" role="region" aria-label="강의 규약에 맞춘 링크 변환">ⁱ⁻¹Tⁱ = Rx(αᵢ₋₁) Tx(aᵢ₋₁) Rz(θᵢ) Tz(dᵢ)
+⁰Tⁿ = ⁰T¹ ¹T² … ⁿ⁻¹Tⁿ</pre><p>Rx와 Tx는 같은 x축에 대한 회전과 이동이므로 서로 교환할 수 있지만, 서로 다른 축의 변환을 마음대로 바꿀 수는 없다. 표에서 α와 a의 인덱스가 한 단계 앞이라는 점도 구현할 때 확인한다.</p></section>
+<section id="attach"><h2>프레임을 붙이는 실제 순서</h2><ol><li>각 관절의 운동축을 표시한다. 회전은 축 주위, 직동은 축을 따라 발생한다.</li><li>이웃 관절축 사이의 공통 법선을 찾고 길이와 비틀림의 부호를 오른손 규약으로 정한다.</li><li>강의 규약에 맞춰 원점과 z축, x축을 놓고 y축으로 오른손 좌표계를 완성한다.</li><li>변수와 상수를 구분한 표를 만든다. 베이스와 마지막 프레임의 선택도 별도로 기록한다.</li><li>각 링크 변환을 계산한 뒤 중간 곱을 순서대로 저장한다.</li></ol><p>강의에서는 시작과 끝 프레임의 자유도를 이용해 0인 파라미터를 많이 만드는 선택을 설명한다. 이는 로봇을 바꾸는 것이 아니라 같은 로봇을 더 간단한 좌표로 기술하는 것이다.</p></section>
+<section id="check"><h2>보충 예제: 평면 2R 팔로 결과를 검산하기</h2><p>길이 l₁, l₂인 평면 팔의 끝점은 x = l₁ cos q₁ + l₂ cos(q₁+q₂), y = l₁ sin q₁ + l₂ sin(q₁+q₂)여야 한다. modified DH로 마지막 관절축까지 계산했다면 공구 길이 l₂에 해당하는 마지막 고정 변환을 잊지 않아야 이 끝점이 나온다. 관절축 원점과 링크 끝점이 같은 곳인지 먼저 확인하자.</p><p>q₁=q₂=0에서 팔이 예상한 방향으로 펴지는지, q₁만 90° 바꾸면 전체 팔이 함께 회전하는지 검사하면 표의 오류를 빨리 찾을 수 있다. RᵀR=I와 마지막 행 [0 0 0 1]의 조건도 함께 점검한다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>DH 표는 맞는데 도구 끝 위치만 일정하게 어긋난다면 무엇을 먼저 볼까?</p><details><summary>답과 해설 보기</summary><p>표가 어느 프레임까지 기술하는지 확인한다. 마지막 관절축에서 실제 공구 끝까지의 고정 변환이 빠졌거나, 공구 오프셋을 잘못된 좌표계로 표현했을 수 있다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture04.html">Stanford SEE: 4강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout3_Kinematics-2.pdf">강의노트: handout3_Kinematics-2.pdf</a> · PDF 페이지 1–5</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-03.html">← 3강</a> · <a rel="next" href="lecture-05.html">5강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

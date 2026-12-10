@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Gregory Hager의 특강은 이미지를 보는 문제를 물체와 상호작용하는 문제까지 연결한다. 위치 추정, 인식, 추적, 제어는 서로 다른 역할을 한다.">
+    <title>CS223A 09강: 로봇 비전: 깊이·인식·추적·시각 피드백 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-08.html">← 8강</a> · <a rel="next" href="lecture-10.html">10강 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS223A 09강</p><h1>09. 로봇 비전: 깊이·인식·추적·시각 피드백</h1><p class="lead">Gregory Hager의 특강은 이미지를 보는 문제를 물체와 상호작용하는 문제까지 연결한다. 위치 추정, 인식, 추적, 제어는 서로 다른 역할을 한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#geometry">픽셀을 거리로 바꾸려면 보정이 필요하다</a></li><li><a href="#matching">삼각측량보다 먼저 풀어야 하는 대응점 문제</a></li><li><a href="#recognition">특징점은 인식의 단서이지 전체 장면 이해가 아니다</a></li><li><a href="#servo">영상에서 오차를 닫는다는 것</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 표기</a></li></ul></nav>
+<section id="geometry"><h2>픽셀을 거리로 바꾸려면 보정이 필요하다</h2><p>카메라 영상의 위치는 픽셀 단위다. 로봇이 움직일 거리는 미터 단위이고 기준 좌표계도 다르다. 따라서 카메라 내부 파라미터와 카메라 사이의 상대 위치, 로봇과의 관계를 알아야 한다. 강의는 이 보정 문제를 기하학적 재구성의 출발점으로 둔다.</p><p>평행하게 정렬·보정된 스테레오 카메라를 가정하면 깊이 Z는 초점거리 f, 기준선 B, 시차 d와 Z=fB/d 관계를 갖는다. 이때 f와 d는 같은 픽셀 단위, B와 Z는 같은 길이 단위를 사용한다. 원거리일수록 시차가 작아져 동일한 픽셀 오차가 더 큰 깊이 오차로 이어진다.</p><pre class="equation" tabindex="0" role="region" aria-label="스테레오 깊이와 오차의 근사">Z = fB/d
+|δZ| ≈ fB |δd| / d²
+보충 예: f=800 px, B=0.1 m, d=40 px → Z=2 m
+시차 오차 1 px의 깊이 오차 크기 ≈ 0.05 m</pre></section>
+<section id="matching"><h2>삼각측량보다 먼저 풀어야 하는 대응점 문제</h2><p>두 영상에서 같은 물리적 점을 찾아야 깊이를 계산할 수 있다. 강의는 특징점 기반과 영역 기반 대응을 비교하고, 작은 패치의 차이를 시차별로 계산하는 방법을 설명한다. 영상을 정렬하면 대응 탐색을 주로 같은 행에서 수행할 수 있어 계산을 줄인다.</p><p>텍스처가 없는 벽, 반복 무늬, 가려짐, 밝기 변화는 대응을 어렵게 한다. 주변 밝기의 평균을 빼는 처리는 일정한 밝기 차이를 줄일 수 있지만 모든 조명 변화와 가려짐을 해결하지는 않는다. 강의의 장애물 탐지 예제에서도 바닥과 장애물을 구분할 수 있는 기하 정보가 중요하다.</p></section>
+<section id="recognition"><h2>특징점은 인식의 단서이지 전체 장면 이해가 아니다</h2><p>강의는 SIFT와 같은 국소 특징을 이용해 시점·크기 변화와 부분 가려짐에 견디는 인식을 설명한다. 물체 전체 영상을 그대로 외우는 대신 반복해서 찾을 수 있는 특징과 기술자를 비교하고, 기하학적 관계가 맞는지 확인한다. 많은 특징이 맞는다는 것과 물체의 모든 상태를 이해한다는 것은 다른 주장이다.</p><p>추적은 한 장의 인식과 달리 이전 프레임의 상태를 다음 영상에 연결한다. 예측한 영상과 실제 영상의 차이를 줄이며 위치·변형 파라미터를 갱신한다. 강의의 얼굴 추적 사례는 가려진 픽셀을 계속 정상 관측처럼 취급하면 추정이 무너질 수 있음을 보여준다.</p></section>
+<section id="servo"><h2>영상에서 오차를 닫는다는 것</h2><p>물체의 3차원 위치를 재구성한 뒤 제어할 수도 있지만, 영상 특징의 목표 위치와 현재 위치의 차이를 직접 줄일 수도 있다. 이를 시각 서보의 관점에서 설명한다. 영상 오차를 쓰면 정확한 3차원 재구성에 대한 일부 의존성을 줄일 수 있으나 카메라 기하, 특징의 관측 가능성, 깊이 추정과 안정성 조건이 모두 사라지는 것은 아니다.</p><pre class="equation" tabindex="0" role="region" aria-label="시각 피드백의 보충 표기">e = s − s_des
+ṡ = L_s v_camera
+v_camera = −λ L_s⁺ e   (국소 모델·관측 조건이 맞는 경우)</pre><p>이 표기는 강의의 영상 자코비안 논의를 압축한 보충 설명이다. 실제로는 특징이 화면 밖으로 나가거나 물체가 가려질 때 제어를 계속할지 판단해야 한다. 2008년 강의의 인식 시연을 현재의 범용 인식 성능처럼 읽기보다, 관측 오차가 행동으로 전달되는 구조를 이해하는 데 초점을 둔다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>스테레오 카메라의 기준선을 늘리면 언제나 더 좋은 시스템이 될까?</p><details><summary>답과 해설 보기</summary><p>깊이 분해능에는 유리할 수 있지만 공통 시야가 줄고 가려짐과 대응 난도가 커질 수 있다. 작업 거리, 시야와 설치 공간을 함께 고려해야 한다.</p></details></section><section id="sources"><h2>자료와 표기</h2><p>제공된 HTML transcript의 설명 순서와 해당 강의노트를 대조해 요약했다. 대본의 불명확한 발음·오탈자는 문장 그대로 옮기지 않고 수학적 정의와 구분했다. 수식은 이 글의 기호로 통일했으며, 보충 예제와 구현 점검은 원 강의의 실험 결과가 아니다. 점·벡터는 열벡터, 각도 계산은 별도 표시가 없으면 rad를 사용한다.</p><ul><li><a href="https://see.stanford.edu/materials/aiircs223a/transcripts/IntroductionToRobotics-Lecture09.html">Stanford SEE: 9강 공식 HTML 대본</a></li><li><a href="https://see.stanford.edu/materials/aiircs223a/handout5_Robots_and_Vision.pdf">강의노트: handout5_Robots_and_Vision.pdf</a> · PDF 페이지 전체</li><li><a href="https://see.stanford.edu/Course/CS223A">공식 강의 목차·영상</a></li></ul><p class="text-muted">원 강의: Stanford Engineering Everywhere, Oussama Khatib, Introduction to Robotics (2008). 9강 특강 Gregory Hager, 10강 Krasimir Kolarov. 이 페이지의 한글 설명과 보충 계산은 원자료를 바탕으로 작성한 학습 노트다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 강의 목차</a> · <a rel="prev" href="lecture-08.html">← 8강</a> · <a rel="next" href="lecture-10.html">10강 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>
