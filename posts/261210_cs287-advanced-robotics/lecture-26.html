@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="마지막 기술 세션은 곡예 비행을 사례로 앞선 도구를 다시 묶는다. 시연을 그대로 재생하는 대신 목표 궤적과 동역학을 추정해 피드백 제어한다.">
+    <title>CS287 26: 자율 헬리콥터: 시연·상태 추정·모델·MPC의 결합 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-25.html">← 세션 25</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 26</p><h1>26. 자율 헬리콥터: 시연·상태 추정·모델·MPC의 결합</h1><p class="lead">마지막 기술 세션은 곡예 비행을 사례로 앞선 도구를 다시 묶는다. 시연을 그대로 재생하는 대신 목표 궤적과 동역학을 추정해 피드백 제어한다.</p><p>원 강의일: <time datetime="2019-12-05">2019-12-05</time> · Autonomous Helicopters and Course Wrap-Up</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">여러 시연의 산술평균이 목표가 될 수 없는 이유</a></li><li><a href="#concept-2">추정과 모델 학습이 같은 제어기를 돕는다</a></li><li><a href="#concept-3">실행은 매번 오차를 보고 수정한다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>여러 시연의 산술평균이 목표가 될 수 없는 이유</h2><p>같은 기동도 사람이 수행할 때 시간과 속도가 다르다. 같은 초의 상태를 그대로 평균하면 서로 다른 기동 단계가 섞이고, 그 평균이 동역학을 만족하지 않을 수 있다. 강의가 연결한 IJRR 2010 논문은 여러 불완전한 시연에서 의도한 기준 궤적을 추정하는 문제를 다룬다. 시간 정렬과 숨은 궤적 추정이 함께 필요하므로, 단순한 행동 복제와 구분된다.</p></section>
+<section id="concept-2"><h2>추정과 모델 학습이 같은 제어기를 돕는다</h2><p>논문의 생성 모델은 시연을 숨은 목표 궤적의 잡음 있는 관측으로 다룬다. EM 안에서 Kalman smoothing과 시간 정렬을 위한 동적계획법을 결합한다. 비행 데이터로 얻은 기본 동역학에 기동 주변의 국소 보정을 더한다. 하나의 평균 모델로 모든 곡예를 정확히 나타낸다는 주장보다, 필요한 비행 영역에서 제어에 충분한 예측을 얻으려는 설계로 읽는 편이 정확하다.</p></section>
+<section id="concept-3"><h2>실행은 매번 오차를 보고 수정한다</h2><p>기준 궤적은 피드백 제어의 목표이며 입력을 그대로 녹음·재생하는 스크립트가 아니다. 논문의 receding-horizon 제어는 선형화된 모델과 이차 제어 구조를 사용한다. 이 글에서는 시연 처리·모델 보정·제어 결합의 구조를 정리하며 성과 수치의 상세 재비교는 하지 않는다. 연구용 헬리콥터의 특정 기동 성과를 일반 드론이나 임의 환경의 비행 능력으로 확장해서도 안 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="자율 헬리콥터: 시연·상태 추정·모델·MPC의 결합 수식">여러 시연 → 시간 정렬·숨은 기준 궤적 추정
+비행 데이터 → 기본 동역학 + 기동 주변 보정
+추정 상태 + 기준 궤적 + 모델 → receding-horizon 제어</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 예: 두 시연의 flip 정점이 1초와 1.5초에 있다면, 1초의 자세를 단순 평균하는 것은 첫 시연의 정점과 두 번째의 중간 회전을 섞는 셈이다. 시간 정렬로 같은 기동 단계를 맞춘 뒤에도 자세는 회전 공간의 기하와 동역학을 고려해야 한다. 각도를 무작정 숫자 평균하면 ±π 경계에서도 문제가 생긴다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>좋은 시연 한 개가 있으면 동역학 모델이 필요 없을까?</p><details><summary>답과 해설 보기</summary><p>시연은 목표와 행동에 대한 정보를 주지만 초기 상태 차이·외란·추정 오차를 없애지 않는다. 이 사례는 시연에서 배운 목표와 학습한 모델을 피드백 제어와 결합한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 마지막 영상 및 강의가 연결한 Abbeel·Coates·Ng, IJRR 2010의 도입·방법 개요를 대조했다. 슬라이드 링크는 404. 확보한 영상 자막은 한국어 자동 생성이므로 발언 직접 인용이나 불명확한 고유명사 판단에 쓰지 않았으며, 기술 설명은 원 논문으로 확인했다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li>공식 일정의 슬라이드 링크는 2026-12-10 확인 시 404. 끊긴 파일을 정상 자료처럼 연결하지 않았다.</li><li><a href="https://youtu.be/qKZhtYviqSU">공식 일정에 연결된 강의 영상</a> · <a href="https://youtu.be/qKZhtYviqSU?t=0">마지막 세션 영상 (0:00)</a></li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/papers/AbbeelCoatesNg_IJRR2010.pdf">Abbeel, Coates, Ng — Autonomous Helicopter Aerobatics through Apprenticeship Learning (IJRR 2010)</a> · 도입과 방법 개요, PDF pp.1–3</li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-25.html">← 세션 25</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

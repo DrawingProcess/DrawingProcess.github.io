@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="충돌 없는 길을 찾는 문제는 공간을 어떻게 표현하고 탐색하느냐에 달려 있다. PRM·RRT·TrajOpt를 비교하며 기하 경로와 실행 궤적을 구분한다.">
+    <title>CS287 10: 모션 플래닝: 샘플링과 궤적 최적화의 역할 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-09.html">← 세션 09</a> · <a rel="next" href="lecture-11.html">세션 11 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 10</p><h1>10. 모션 플래닝: 샘플링과 궤적 최적화의 역할</h1><p class="lead">충돌 없는 길을 찾는 문제는 공간을 어떻게 표현하고 탐색하느냐에 달려 있다. PRM·RRT·TrajOpt를 비교하며 기하 경로와 실행 궤적을 구분한다.</p><p>원 강의일: <time datetime="2019-10-03">2019-10-03</time> · Motion Planning: RRT, PRM, Trajopt, 3-d poses</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">장애물은 configuration space에서 커진다</a></li><li><a href="#concept-2">PRM과 RRT는 그래프를 만드는 방식이 다르다</a></li><li><a href="#concept-3">발견한 경로를 부드럽고 실행 가능하게</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>장애물은 configuration space에서 커진다</h2><p>로봇 전체의 자세를 q로 나타내면 하나의 점 q가 실제 링크 전체의 배치를 뜻한다. 따라서 장애물과 닿는 모든 q를 configuration space 장애물로 생각한다. 끝점만 충돌 검사해서는 링크가 벽을 관통하는 경로를 거르지 못한다. 경로의 두 waypoint가 안전해도 사이의 연속 이동은 충돌할 수 있으므로 보간 구간이나 swept volume도 확인해야 한다.</p></section>
+<section id="concept-2"><h2>PRM과 RRT는 그래프를 만드는 방식이 다르다</h2><p>PRM은 자유공간의 표본을 노드로 만들고 연결 가능한 이웃을 이어 roadmap을 구성한다. 여러 질의에서 재사용하기 좋다. RRT는 현재 트리에 대해 무작위 목표 방향으로 가지를 확장한다. 장애물 근처의 실패한 확장이나 좁은 통로는 탐색을 어렵게 한다. 확률적 완전성은 적절한 가정에서 시간을 충분히 주었을 때의 성질이며, 정해진 시간 안에 반드시 해를 준다는 보장이 아니다.</p></section>
+<section id="concept-3"><h2>발견한 경로를 부드럽고 실행 가능하게</h2><p>샘플링 경로는 꺾임이 많을 수 있어 궤적 최적화로 다듬는다. TrajOpt는 충돌 관련 비용·제약을 국소적으로 근사해 반복 개선하며 초기 경로와 비볼록성의 영향을 받는다. RRT*의 점근적 최적성도 기본 RRT에 자동으로 붙는 성질이 아니다. 자동차처럼 옆으로 바로 움직일 수 없는 시스템은 두 configuration 사이의 연결 문제 자체가 동역학·비홀로노믹 제약을 포함한다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="모션 플래닝: 샘플링과 궤적 최적화의 역할 수식">기하 경로: q(s),  s ∈ [0,1]
+시간 궤적: q(t), q̇(t), q̈(t)
+검사: 관절 범위 + 링크 충돌 + 구간 충돌 + 실행 제약</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 예: 직사각형 장애물의 양옆에 시작·목표점을 두면 두 점은 안전해도 직선 연결은 장애물을 관통한다. 이 상황에서 waypoint 충돌 검사만 통과시키는 구현은 잘못이다. 또한 경로를 찾은 뒤 실행 시간을 절반으로 줄이면 같은 기하 경로라도 속도는 2배, 가속도는 4배가 되어 구동기 제한을 넘을 수 있다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>충돌 없는 최단 경로는 곧 가장 빠른 실행 궤적일까?</p><details><summary>답과 해설 보기</summary><p>아니다. 곡률·속도·가속도·토크 제한과 동역학이 실행 시간을 좌우한다. 기하 계획의 목적함수와 시간 최적 제어의 목적함수는 다르다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.9–20 configuration space·충돌·TrajOpt, pp.38–53 PRM, pp.55–75 RRT·RRT*·LQR-trees.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec10-motion-planning.pdf">공식 강의 슬라이드</a> · PDF 77페이지</li><li><a href="https://youtu.be/ZDuoQRutcfk">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-09.html">← 세션 09</a> · <a rel="next" href="lecture-11.html">세션 11 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="상태 추정은 센서값을 평균내는 일보다 넓다. 동역학이 만든 예측 분포와 관측의 가능도를 결합해 현재 상태의 분포를 유지한다.">
+    <title>CS287 11: Bayes 필터: 관측으로 믿음을 수정하기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-10.html">← 세션 10</a> · <a rel="next" href="lecture-12.html">세션 12 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 11</p><h1>11. Bayes 필터: 관측으로 믿음을 수정하기</h1><p class="lead">상태 추정은 센서값을 평균내는 일보다 넓다. 동역학이 만든 예측 분포와 관측의 가능도를 결합해 현재 상태의 분포를 유지한다.</p><p>원 강의일: <time datetime="2019-10-08">2019-10-08</time> · Probability Review, Bayes Filters, Multivariate Gaussians</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">확률을 붙이는 대상이 다르다</a></li><li><a href="#concept-2">예측과 관측 갱신을 분리한다</a></li><li><a href="#concept-3">평균만으로 설명되지 않는 관계</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>확률을 붙이는 대상이 다르다</h2><p>P(z|x)는 상태 x에서 센서값 z가 나올 가능도이고 P(x|z)는 관측 후 상태에 대한 사후확률이다. 둘을 바꾸려면 사전확률과 정규화가 필요하다. Bayes 필터의 belief bₜ는 지금까지의 입력·관측을 조건으로 한 상태 분포다. 한 점 추정치만 저장하면 모호한 복도에서 여러 위치 후보가 남는 상황을 표현하기 어렵다.</p></section>
+<section id="concept-2"><h2>예측과 관측 갱신을 분리한다</h2><p>먼저 이전 belief의 각 상태를 동역학으로 이동시켜 예측 분포를 만든다. 다음으로 새 관측의 가능도를 곱하고 전체 확률을 정규화한다. 이 재귀식이 간단해지는 것은 Markov 동역학과 현재 상태가 주어졌을 때 관측의 조건부 독립성을 가정하기 때문이다. 서로 상관된 센서 정보를 독립이라고 두고 여러 번 곱하면 불확실성을 과소평가할 수 있다.</p></section>
+<section id="concept-3"><h2>평균만으로 설명되지 않는 관계</h2><p>다변량 Gaussian의 공분산은 축별 분산과 변수 사이의 상관을 함께 표현한다. 대각 원소가 같아도 상관항이 달라지면 확률 타원의 방향이 달라진다. 모든 센서에 고정 가중치를 주는 방식과 달리 확률적 융합의 가중치는 잡음 모델에 의존한다. 관측의 단위·좌표계·시간 동기화가 잘못되면 수학적으로 정상인 필터도 잘못된 결론에 도달한다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Bayes 필터: 관측으로 믿음을 수정하기 수식">b̄ₜ(x) = ∫ p(x|x′,uₜ)bₜ₋₁(x′) dx′
+bₜ(x) = η p(zₜ|x)b̄ₜ(x)
+η: 전체 확률이 1이 되게 하는 정규화 상수</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 문이 열렸을 사전확률이 0.4, “열림” 감지 확률이 실제 열림에서 0.8, 닫힘에서 0.2라 하자. 감지 후 열림 확률은 0.8×0.4/(0.8×0.4+0.2×0.6)=8/11≈0.727이다. 센서의 80% 수치를 그대로 사후확률로 쓰면 사전확률을 빠뜨린다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>새 관측이 들어오면 불확실성은 반드시 줄어들까?</p><details><summary>답과 해설 보기</summary><p>개별 관측이 모호성을 드러내거나 예측과 충돌할 수 있다. 특정 선형 Gaussian 모델의 공분산 갱신 성질과 일반적인 비선형·다봉 분포의 변화를 구분해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF 전체: 확률·Bayes 규칙 복습, 조건부 독립, Bayes 필터, 다변량 Gaussian.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec11-probability-bayes-filters-gaussians.pdf">공식 강의 슬라이드</a> · PDF 63페이지</li><li><a href="https://youtu.be/xamzdNUN1o0">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-10.html">← 세션 10</a> · <a rel="next" href="lecture-12.html">세션 12 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="선형 Gaussian 시스템의 정확한 재귀식에서 출발해, 비선형 함수를 선형화하거나 sigma point로 통과시키는 근사를 비교한다.">
+    <title>CS287 12: Kalman·EKF·UKF: Gaussian을 유지하는 세 방식 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-11.html">← 세션 11</a> · <a rel="next" href="lecture-13.html">세션 13 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 12</p><h1>12. Kalman·EKF·UKF: Gaussian을 유지하는 세 방식</h1><p class="lead">선형 Gaussian 시스템의 정확한 재귀식에서 출발해, 비선형 함수를 선형화하거나 sigma point로 통과시키는 근사를 비교한다.</p><p>원 강의일: <time datetime="2019-10-10">2019-10-10</time> · Kalman Filtering, EKF, UKF -- Ignasi Clavera</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">Kalman 필터가 정확한 범위</a></li><li><a href="#concept-2">EKF는 함수의 기울기로 근사한다</a></li><li><a href="#concept-3">UKF는 대표점을 변환한다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>Kalman 필터가 정확한 범위</h2><p>선형 동역학과 선형 관측, Gaussian 초기 belief와 적절한 독립 Gaussian 잡음에서는 사후분포도 Gaussian이다. 평균과 공분산만 전파하면 전체 분포를 추적할 수 있다. 예측 공분산에는 동역학으로 변환된 이전 공분산과 과정 잡음이 들어간다. 관측 갱신의 Kalman gain은 예측의 불확실성과 관측 잡음을 함께 보고 잔차를 얼마나 반영할지 정한다.</p></section>
+<section id="concept-2"><h2>EKF는 함수의 기울기로 근사한다</h2><p>비선형 f,h를 현재 추정치 주변에서 1차 Taylor 전개하고 Jacobian으로 공분산을 전파한다. 평균 주변의 좁은 영역에서 함수가 거의 선형이면 유용하다. 분포가 넓거나 함수의 곡률이 크면 오차가 커질 수 있다. 한 번의 Jacobian으로 휘어진 전체 분포를 설명하는 것은 근사이며, 추정한 작은 공분산이 실제 오차가 작다는 뜻은 아니다.</p></section>
+<section id="concept-3"><h2>UKF는 대표점을 변환한다</h2><p>sigma point를 현재 평균·공분산에 맞춰 배치하고 각각 비선형 함수에 통과시킨 뒤 가중 평균과 공분산을 계산한다. 미분식을 직접 만들지 않아도 된다는 장점이 있지만, 결과를 다시 단일 Gaussian으로 압축한다는 한계는 EKF와 공유한다. UKF가 임의의 비선형 posterior를 정확히 나타내는 것은 아니다. 여러 모드를 유지해야 하는 위치 추정에서는 다음 particle filter 단원이 연결된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Kalman·EKF·UKF: Gaussian을 유지하는 세 방식 수식">예측: μ⁻ = Aμ + Bu,  P⁻ = APAᵀ + Q
+K = P⁻Cᵀ(CP⁻Cᵀ + R)⁻¹
+μ⁺ = μ⁻ + K(z − Cμ⁻),  P⁺ = (I − KC)P⁻</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 스칼라 예측 평균 10, 분산 4, 관측 13과 관측 잡음 분산 9, C=1이면 K=4/13이다. 갱신 평균은 10+12/13≈10.923, 분산은 36/13≈2.769다. 관측을 그대로 믿거나 단순 중간값을 쓰는 것과 다르다. 이 계산은 선형 독립 잡음 모델 안의 결과다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>EKF의 Jacobian은 처음 한 번만 계산하면 될까?</p><details><summary>답과 해설 보기</summary><p>일반적으로 현재 추정 상태와 입력에서 다시 계산해야 한다. 비선형 함수의 국소 기울기가 상태에 따라 달라지기 때문이다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–17 Gaussian 주변화·조건부, pp.19–27 Kalman, pp.29–38 EKF, pp.40–48 UKF. 담당: Ignasi Clavera.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec12-KalmanFiltering.pdf">공식 강의 슬라이드</a> · PDF 52페이지</li><li><a href="https://youtu.be/eCjffhEeQyw">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-11.html">← 세션 11</a> · <a rel="next" href="lecture-13.html">세션 13 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

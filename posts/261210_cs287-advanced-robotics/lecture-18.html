@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="환경을 미분하지 않아도 정책의 기대 보상을 미분할 수 있다. 실제 학습을 어렵게 만드는 분산과 스텝 크기를 baseline·GAE·TRPO·PPO로 살펴본다.">
+    <title>CS287 18: 정책 경사: 보상에서 행동 분포의 개선 방향으로 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-17.html">← 세션 17</a> · <a rel="next" href="lecture-19.html">세션 19 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 18</p><h1>18. 정책 경사: 보상에서 행동 분포의 개선 방향으로</h1><p class="lead">환경을 미분하지 않아도 정책의 기대 보상을 미분할 수 있다. 실제 학습을 어렵게 만드는 분산과 스텝 크기를 baseline·GAE·TRPO·PPO로 살펴본다.</p><p>원 강의일: <time datetime="2019-10-31">2019-10-31</time> · RL1: Policy Gradients</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">샘플 경로의 확률을 미분한다</a></li><li><a href="#concept-2">baseline은 평균 행동보다 나았는지 묻는다</a></li><li><a href="#concept-3">좋은 방향도 너무 멀리 가면 나빠진다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>샘플 경로의 확률을 미분한다</h2><p>정책 파라미터가 궤적의 확률에 미치는 영향을 log probability로 표현하면, 보상이 큰 궤적의 행동을 더 자주 선택하는 방향을 추정할 수 있다. 환경 전이가 미분 가능할 필요는 없지만 정책 분포의 정칙성 등 가정은 필요하다. 한 번의 성공에 크게 반응하면 추정 분산이 크므로 여러 rollout과 적절한 return 추정이 중요하다.</p></section>
+<section id="concept-2"><h2>baseline은 평균 행동보다 나았는지 묻는다</h2><p>현재 행동에 의존하지 않는 baseline을 빼면 조건하에서 기대 경사를 바꾸지 않으면서 분산을 줄일 수 있다. 가치함수 baseline을 쓰면 advantage를 추정하게 된다. GAE는 여러 길이의 TD 잔차를 가중 결합한다. 긴 Monte Carlo 추정의 분산과 짧은 bootstrap의 편향 사이를 조절하는 것이지, λ 하나로 둘을 모두 제거하는 것은 아니다.</p></section>
+<section id="concept-3"><h2>좋은 방향도 너무 멀리 가면 나빠진다</h2><p>정책을 바꾸면 방문 상태 분포도 바뀐다. TRPO는 국소 surrogate와 KL 기반 신뢰영역을 이용해 급격한 분포 변화를 제한한다. PPO의 clipping은 확률비가 과도하게 유리해지는 일부 업데이트를 억제하는 실용적 목적함수다. clipping이 모든 상태에서의 KL 상한이나 매 업데이트의 성능 향상을 엄격히 보장하는 제약식은 아니다. rollout 비용과 계산 비용도 따로 측정해야 한다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="정책 경사: 보상에서 행동 분포의 개선 방향으로 수식">∇θJ = E[Σₜ ∇θ log πθ(aₜ|sₜ) Aₜ]
+δₜ = rₜ + γV(sₜ₊₁) − V(sₜ)
+GAE: Âₜ = Σₗ≥0 (γλ)ˡ δₜ₊ₗ
+rₜ(θ) = πθ(aₜ|sₜ) / πold(aₜ|sₜ)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 동일 상태에서 두 표본의 return이 9와 11이라면 baseline 10을 빼서 −1과 +1로 비교할 수 있다. 둘 다 양의 return이라고 무조건 두 행동의 확률을 올리는 해석보다 상대적 성과가 드러난다. 실제 경사는 이 값에 ∇logπ를 곱하므로 return 차이만으로 전체 파라미터 갱신값을 정할 수는 없다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>baseline이 현재 행동의 함수여도 그냥 빼면 될까?</p><details><summary>답과 해설 보기</summary><p>일반적으로 기대 경사가 달라질 수 있다. 표준적인 불편향 baseline 논의는 현재 상태 등에 의존하되 현재 행동에는 의존하지 않는 조건을 쓴다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.34–59 likelihood ratio·baseline, pp.61–82 actor-critic·GAE, pp.84–115 trust region·TRPO·PPO.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec18-RL-I-policy-gradients.pdf">공식 강의 슬라이드</a> · PDF 119페이지</li><li><a href="https://youtu.be/LsKXJl-_kzk">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-17.html">← 세션 17</a> · <a rel="next" href="lecture-19.html">세션 19 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="물리 시스템에는 관절 범위와 동역학 등 지켜야 할 조건이 있다. penalty·등식 제약 Newton·barrier는 그 조건을 계산에 넣는 방식이다.">
+    <title>CS287 07: 제약 최적화: 충돌 비용과 충돌 금지는 다르다 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-06.html">← 세션 06</a> · <a rel="next" href="lecture-08.html">세션 08 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 07</p><h1>07. 제약 최적화: 충돌 비용과 충돌 금지는 다르다</h1><p class="lead">물리 시스템에는 관절 범위와 동역학 등 지켜야 할 조건이 있다. penalty·등식 제약 Newton·barrier는 그 조건을 계산에 넣는 방식이다.</p><p>원 강의일: <time datetime="2019-09-19">2019-09-19</time> · Constrained Optimization</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">위반을 비용에 넣으면 절충이 생긴다</a></li><li><a href="#concept-2">등식 제약의 접공간에서 움직인다</a></li><li><a href="#concept-3">barrier는 경계 안쪽에서 접근한다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>위반을 비용에 넣으면 절충이 생긴다</h2><p>penalty 방법은 등식 잔차와 양의 부등식 위반을 목적함수에 더한다. 유한한 가중치에서는 원래 목적을 많이 개선하는 대신 제약을 조금 위반하는 해가 선택될 수 있다. 가중치를 높이면 위반을 더 강하게 억제하지만 문제의 수치 조건이 나빠질 수 있다. 그래서 내부 최적화와 penalty 갱신을 나누고, 비용뿐 아니라 실제 제약 잔차를 따로 기록해야 한다.</p></section>
+<section id="concept-2"><h2>등식 제약의 접공간에서 움직인다</h2><p>Ax=b를 만족하는 문제에서는 변수를 null space로 줄이거나, 라그랑주 승수를 포함한 최적성 조건을 풀 수 있다. 제약이 선형이고 현재점이 feasible하면 AΔx=0인 방향은 등식을 유지한다. 비선형 제약에서는 선형화된 접공간을 쓰므로 스텝 뒤의 원래 제약을 다시 검사해야 한다. 슬라이드는 feasible·infeasible start 방식과 순차 근사 아이디어를 연결한다.</p></section>
+<section id="concept-3"><h2>barrier는 경계 안쪽에서 접근한다</h2><p>부등식 gᵢ(x)≤0에 −log(−gᵢ(x))를 쓰는 barrier는 엄격히 내부인 점에서만 정의된다. 따라서 feasible 초기점을 찾는 Phase I 문제도 필요하다. 볼록 문제와 적절한 정칙 조건에서는 최적성 조건과 수렴을 다룰 수 있지만, 충돌 회피처럼 비볼록인 경우에는 국소 해와 초기값 문제가 남는다. “최적화기를 사용했다”는 말만으로 안전 제약의 충족이 확인되지는 않는다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="제약 최적화: 충돌 비용과 충돌 금지는 다르다 수식">min f(x),  gᵢ(x) ≤ 0,  hⱼ(x) = 0
+penalty 예: f(x) + μΣᵢ max(0,gᵢ(x))² + μΣⱼ hⱼ(x)²
+등식 Newton: [H Aᵀ; A 0][Δx; ν] = [−∇f; 0]</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: min (x−2)², 제약 x≤1의 해는 x=1이다. 제약을 μ·max(0,x−1)²로 바꾸면 해는 (2+μ)/(1+μ)이다. μ=9일 때 x=1.1로 제약을 위반한다. 이 예의 제곱 penalty가 유한 가중치로 엄격한 금지를 보장하지 않는다는 점을 확인할 수 있다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>모든 제약을 큰 penalty로 바꾸면 검사할 필요가 없을까?</p><details><summary>답과 해설 보기</summary><p>아니다. 사용한 penalty의 형태·가중치·최적화 오차에 따라 잔차가 남는다. 특히 물리적 안전 조건은 실제 제약값을 별도로 확인해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–11 penalty, pp.17–23 등식 제약, pp.25–34 barrier·Phase I.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec7-constrained-optimization.pdf">공식 강의 슬라이드</a> · PDF 37페이지</li><li><a href="https://youtu.be/gFewyKcDFXI">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-06.html">← 세션 06</a> · <a rel="next" href="lecture-08.html">세션 08 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

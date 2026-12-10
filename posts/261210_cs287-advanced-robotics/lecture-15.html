@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="센서가 알려 주는 정도가 행동에 따라 바뀐다면, 현재 추정값만 확정 상태처럼 쓰는 계획은 정보의 가치를 놓친다.">
+    <title>CS287 15: POMDP: 잘 보기 위한 행동도 계획에 넣기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-14.html">← 세션 14</a> · <a rel="next" href="lecture-16.html">세션 16 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 15</p><h1>15. POMDP: 잘 보기 위한 행동도 계획에 넣기</h1><p class="lead">센서가 알려 주는 정도가 행동에 따라 바뀐다면, 현재 추정값만 확정 상태처럼 쓰는 계획은 정보의 가치를 놓친다.</p><p>원 강의일: <time datetime="2019-10-22">2019-10-22</time> · POMDPs</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">정책이 받는 입력은 belief다</a></li><li><a href="#concept-2">확실한 척 계획하면 사라지는 이득</a></li><li><a href="#concept-3">Gaussian belief 공간의 국소 계획</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>정책이 받는 입력은 belief다</h2><p>POMDP는 실제 상태 대신 관측을 받는 의사결정 문제다. belief를 상태로 삼으면 완전 관측의 belief MDP로 바꿀 수 있지만, 이 상태 공간은 확률분포의 공간이 된다. Tiger 예제에서 문을 여는 행동과 소리를 듣는 행동은 보상뿐 아니라 다음에 무엇을 알 수 있는지도 다르게 만든다. 물리적으로 움직이지 않는 관측 행동이 최적일 수도 있다.</p></section>
+<section id="concept-2"><h2>확실한 척 계획하면 사라지는 이득</h2><p>최빈 상태나 평균 상태에서 일반 MDP를 푸는 근사는 빠르지만 불확실성과 능동 관측을 잃는다. belief tree는 행동과 가능한 관측마다 가지가 갈라져 커진다. 제한된 lookahead·point-based 접근 등은 이 계산을 줄이는 방식이다. 정확한 POMDP 풀이가 어렵다는 사실과 근사 계획이 언제 유용한지는 별개의 질문이다.</p></section>
+<section id="concept-3"><h2>Gaussian belief 공간의 국소 계획</h2><p>연속 로봇 문제에서는 belief를 평균과 공분산으로 근사하고 두 변수를 함께 계획할 수 있다. 카메라 시야를 확보하거나 가림을 줄이는 움직임이 경로에 반영된다. 관측 영역 경계의 불연속, 관측이 오지 않았다는 사실의 정보, 로봇 전체의 충돌 위험을 다루는 슬라이드가 뒤따른다. 작은 공분산을 가정한 국소 최적화가 임의의 다봉 posterior까지 정확히 표현하는 것은 아니다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="POMDP: 잘 보기 위한 행동도 계획에 넣기 수식">b′(s′) = η O(z|s′,a) Σₛ T(s′|s,a)b(s)
+π: belief b ↦ 행동 a
+Gaussian 근사: b ≈ N(μ,P),  계획 변수에 μ와 P 포함</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 한 단계 예: 두 문 중 안전한 문이 반반이고, 맞게 열면 +10, 틀리면 −100이라 하자. 바로 열기의 기대값은 −45다. 비용 −1인 센서가 90% 정확하고 한 번 듣고 안전할 법한 문을 열면 기대값은 −1+0.9×10+0.1×(−100)=−2다. 정보가 이득이지만 여전히 기대값은 음수다. 추가 관측·대기 같은 다른 선택의 존재도 판단에 영향을 준다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>공분산이 작은 경로는 항상 더 안전할까?</p><details><summary>답과 해설 보기</summary><p>추정 모델이 올바르게 보정되어 있다는 전제가 필요하다. 모델 오차로 지나치게 자신만만할 수 있고, 평균 경로·로봇 기하·충돌 여유도 함께 봐야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.3–12 belief MDP·Tiger, pp.14–40 Gaussian belief 계획·관측 경계, pp.42–51 sigma hull과 충돌.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec15-POMDPs.pdf">공식 강의 슬라이드</a> · PDF 54페이지</li><li><a href="https://youtu.be/2dNp7QyoF_k">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-14.html">← 세션 14</a> · <a rel="next" href="lecture-16.html">세션 16 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="새 정책의 데이터만 사용하면 실물 실험 비용이 커진다. Q-learning·DQN·DDPG·SAC는 이전 행동으로 모은 전이를 다시 사용하는 방법을 다룬다.">
+    <title>CS287 19: Off-policy RL: 모은 경험을 여러 번 사용하는 법 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-18.html">← 세션 18</a> · <a rel="next" href="lecture-20.html">세션 20 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 19</p><h1>19. Off-policy RL: 모은 경험을 여러 번 사용하는 법</h1><p class="lead">새 정책의 데이터만 사용하면 실물 실험 비용이 커진다. Q-learning·DQN·DDPG·SAC는 이전 행동으로 모은 전이를 다시 사용하는 방법을 다룬다.</p><p>원 강의일: <time datetime="2019-11-05">2019-11-05</time> · RL2: Off-policy RL</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">행동한 정책과 학습하는 정책을 구분한다</a></li><li><a href="#concept-2">bootstrap 목표도 추정치다</a></li><li><a href="#concept-3">연속 행동의 최대화 문제</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>행동한 정책과 학습하는 정책을 구분한다</h2><p>Q-learning은 전이를 만든 행동 정책과 다른 탐욕 정책의 가치를 학습할 수 있다. 표 형식의 수렴 논의에는 모든 상태·행동의 충분한 방문, 적절한 학습률 조건 등이 있다. 신경망·제한된 replay buffer·연속 제어로 넘어가면 같은 보장이 자동으로 성립하지 않는다. 이전 경험을 재사용할 수 있다는 말은 오래된 어떤 데이터도 똑같이 유용하다는 뜻이 아니다.</p></section>
+<section id="concept-2"><h2>bootstrap 목표도 추정치다</h2><p>r+γ max Q(s′,a′)는 미래의 실제 정답이 아니라 현재 근사로 만든 목표다. replay는 연속 데이터의 상관을 낮추고 target network는 목표의 빠른 변화를 완화한다. 둘 다 근본적인 분포 밖 평가 오차를 모두 없애지는 않는다. 종료 전이에서는 다음 가치 항을 제거해야 하며, 시간 제한에 의한 truncation과 진짜 terminal의 의미도 구현에서 구분해야 한다.</p></section>
+<section id="concept-3"><h2>연속 행동의 최대화 문제</h2><p>행동이 연속이면 모든 a에 대해 Q를 열거할 수 없다. DDPG는 actor가 Q를 높이는 행동을 출력하도록 학습하고, SAC는 엔트로피가 포함된 stochastic actor-critic 구조를 사용한다. 탐색 분포·온도·critic 오차가 정책 학습에 영향을 준다. 이 단원은 온라인 off-policy 학습을 다루며, 고정 데이터만으로 학습하는 offline RL에서 행동 분포 밖의 문제까지 해결했다고 읽으면 안 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Off-policy RL: 모은 경험을 여러 번 사용하는 법 수식">y = r + γ(1−d) maxₐ′ Qtarget(s′,a′)
+Q(s,a) ← Q(s,a) + α[y − Q(s,a)]
+SAC 목표의 개념: E[Σₜ γᵗ(rₜ + αent H(π(·|sₜ)))]</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 현재 Q(s,a)=2, 보상 1, γ=0.9, 다음 최대 Q가 4, 학습률 0.1이면 목표는 4.6이고 새 값은 2.26이다. 실제로 종료된 전이(terminal transition)라면 목표는 1, 새 값은 1.9다. terminal mask 하나가 학습 목표를 크게 바꾼다. 이 식은 표 형식의 한 번 갱신이며 신경망에서는 손실의 경사로 파라미터를 바꾼다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>replay buffer가 크면 탐색 부족도 해결될까?</p><details><summary>답과 해설 보기</summary><p>방문한 데이터의 보관량을 늘릴 뿐, 없던 상태·행동 경험을 만들지는 않는다. 데이터의 범위와 critic이 평가하는 행동의 범위를 함께 확인해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.3–10 off-policy·Q-learning 조건, pp.15–27 함수 근사·DQN 계열, pp.29–47 soft Q·DDPG·SAC.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec19-RL-II-off-policy.pdf">공식 강의 슬라이드</a> · PDF 49페이지</li><li><a href="https://youtu.be/QASqaj_HUZw">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-18.html">← 세션 18</a> · <a rel="next" href="lecture-20.html">세션 20 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

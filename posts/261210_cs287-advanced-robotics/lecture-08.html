@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="행동열만 최적화할지 상태열도 변수로 둘지에 따라 수치 문제가 달라진다. MPC는 이 계산을 매번 새 관측에서 반복하는 실행 방식이다.">
+    <title>CS287 08: Shooting·Collocation·MPC: 같은 궤적을 다르게 계산하기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-07.html">← 세션 07</a> · <a rel="next" href="lecture-09.html">세션 09 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 08</p><h1>08. Shooting·Collocation·MPC: 같은 궤적을 다르게 계산하기</h1><p class="lead">행동열만 최적화할지 상태열도 변수로 둘지에 따라 수치 문제가 달라진다. MPC는 이 계산을 매번 새 관측에서 반복하는 실행 방식이다.</p><p>원 강의일: <time datetime="2019-09-26">2019-09-26</time> · Optimization-based Control: Collocation, Shooting, MPC (basics/foundations)</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">shooting은 동역학을 계산 그래프에 넣는다</a></li><li><a href="#concept-2">collocation은 상태도 직접 고른다</a></li><li><a href="#concept-3">MPC는 계산한 첫 행동만 실행한다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>shooting은 동역학을 계산 그래프에 넣는다</h2><p>초기 상태와 입력열을 주면 모델을 순방향으로 적분해 상태열을 얻는다. 변수 수가 적고 모든 중간 궤적이 모델 동역학을 만족하지만, 긴 시간의 불안정한 동역학에서는 초기 입력의 작은 변화가 끝 상태를 크게 바꾼다. 미분에는 여러 시간의 Jacobian 곱이 들어가므로 기울기가 커지거나 작아질 수 있다. 이 현상은 최적화 알고리즘 선택만으로 사라지지 않는다.</p></section>
+<section id="concept-2"><h2>collocation은 상태도 직접 고른다</h2><p>상태와 입력을 함께 변수로 두고 xₜ₊₁−f(xₜ,uₜ)=0을 제약으로 넣는다. 변수가 늘지만 각 제약은 이웃 시간만 연결하는 희소 구조를 가진다. 최적화 중간에는 동역학 잔차가 있을 수 있으므로 그때의 상태열을 바로 실행 가능한 계획으로 보면 안 된다. 최종 수렴 뒤에도 수치 적분·제약 허용오차가 실제 시스템에 충분한지 확인한다.</p></section>
+<section id="concept-3"><h2>MPC는 계산한 첫 행동만 실행한다</h2><p>현재 상태에서 유한 지평 문제를 풀고, 첫 입력을 적용한 뒤 새 상태에서 다시 푼다. 개방루프 계획을 피드백 구조 안에 넣는 것이다. 짧은 지평은 빠르지만 지평 밖의 위험이나 보상을 놓치기 쉬워 말단 비용·말단 조건이 중요하다. 실시간 계산 실패 시의 대체 입력과 입력·상태 제약도 실행 설계에 포함되어야 한다. 이 단원은 뒤의 모델 기반 RL에서 학습한 동역학을 사용하는 위치를 알려준다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Shooting·Collocation·MPC: 같은 궤적을 다르게 계산하기 수식">shooting: minᵤ Σₜ ℓ(xₜ,uₜ),  xₜ₊₁=f(xₜ,uₜ)로 전개
+collocation: minₓ,ᵤ Σₜ ℓ(xₜ,uₜ),  제약 xₜ₊₁=f(xₜ,uₜ)
+MPC: 관측 → 유한 지평 최적화 → 첫 입력 실행 → 반복</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: xₜ₊₁=1.2xₜ+uₜ에서 ∂xₕ/∂u₀=1.2^(H−1)이다. H=20이면 약 31.95다. 긴 shooting 궤적의 말단 상태가 초기 입력에 얼마나 민감한지 보여준다. Collocation은 이 긴 곱을 하나의 직접 변수 관계로 다루는 대신, 시간마다 동역학 등식 제약을 푸는 부담을 갖는다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>MPC는 모델 오차가 있어도 항상 안정할까?</p><details><summary>답과 해설 보기</summary><p>아니다. 모델·지평·말단 조건·제약의 실행 가능성 등에 따라 다르다. 매번 재계획한다는 구조 자체는 일반적인 안정성 보장이 아니다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.2–9 shooting·collocation·MPC와 수치 민감도, p.10 경로 예제.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec8-optimization-for-optimal-control.pdf">공식 강의 슬라이드</a> · PDF 10페이지</li><li><a href="https://youtu.be/ha60pQdepMY">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-07.html">← 세션 07</a> · <a rel="next" href="lecture-09.html">세션 09 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

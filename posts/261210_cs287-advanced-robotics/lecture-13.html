@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="필터는 현재까지의 관측을 쓰고 smoother는 미래 관측까지 쓴다. 숨은 상태를 추정하는 문제와 동역학 파라미터를 학습하는 문제를 연결한다.">
+    <title>CS287 13: Smoothing·MAP·EM: 나중 관측으로 과거와 모델을 고치기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-12.html">← 세션 12</a> · <a rel="next" href="lecture-14.html">세션 14 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 13</p><h1>13. Smoothing·MAP·EM: 나중 관측으로 과거와 모델을 고치기</h1><p class="lead">필터는 현재까지의 관측을 쓰고 smoother는 미래 관측까지 쓴다. 숨은 상태를 추정하는 문제와 동역학 파라미터를 학습하는 문제를 연결한다.</p><p>원 강의일: <time datetime="2019-10-15">2019-10-15</time> · Smoother, MAP, Maximum Likelihood, EM, KF parameter estimation</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">과거의 추정은 고정된 정답이 아니다</a></li><li><a href="#concept-2">가장 그럴듯한 값과 평균은 다르다</a></li><li><a href="#concept-3">숨은 데이터가 있으면 EM으로 교대한다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>과거의 추정은 고정된 정답이 아니다</h2><p>filtering은 p(xₜ|z₁:ₜ), smoothing은 p(xₜ|z₁:T)를 계산한다. 오프라인 로그에서 뒤늦게 얻은 정밀 위치 관측이 이전 경로의 추정을 수정할 수 있다. 선형 Gaussian smoother는 순방향 필터 결과와 역방향 정보를 결합한다. 실시간 제어에는 아직 오지 않은 관측을 사용할 수 없으므로, smoother의 결과를 당시 온라인 추정 성능과 혼동하면 안 된다.</p></section>
+<section id="concept-2"><h2>가장 그럴듯한 값과 평균은 다르다</h2><p>MAP는 사후확률이 가장 큰 상태 또는 상태열을 고른다. 각 시점의 주변분포 최댓값을 모은 것과 공동확률이 최대인 전체 상태열은 일반적으로 다르다. Maximum Likelihood는 관측 데이터의 가능도를 최대화하는 모델 파라미터를 찾고, 파라미터 MAP는 여기에 사전분포를 곱한다. 상태 추정과 파라미터 추정을 같은 기호로 적으면 무엇을 최적화하는지 놓치기 쉽다.</p></section>
+<section id="concept-3"><h2>숨은 데이터가 있으면 EM으로 교대한다</h2><p>E-step은 현재 모델에서 숨은 상태의 사후분포를 계산하고, M-step은 그 분포로 평균낸 완전 데이터 로그 가능도를 개선한다. 선형 Gaussian 상태공간 모델에서는 smoother가 필요한 기대 통계를 제공한다. 표준 EM의 정확한 E-step과 적절한 M-step에서는 관측 로그 가능도가 감소하지 않지만, 전역 최적점 보장은 아니다. EKF 같은 근사를 넣으면 그 단조성도 그대로 주장할 수 없다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Smoothing·MAP·EM: 나중 관측으로 과거와 모델을 고치기 수식">E-step: q(X) = p(X|Z,θold)
+M-step: θnew ∈ argmaxθ E_q[log p(X,Z|θ)]
+ML: maxθ p(Z|θ),   MAP: maxθ p(Z|θ)p(θ)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: Bernoulli 관측 10번 중 성공 7번이면 ML 추정은 0.7이다. Beta(2,2) 사전분포를 쓰면 posterior는 Beta(9,5), 내부 mode인 MAP는 (9−1)/(9+5−2)=2/3이다. posterior 평균 9/14와도 다르다. “Bayes 추정”이라는 말만으로 어떤 요약값을 쓰는지 정해지지 않는다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>EM이 수렴하면 참 파라미터를 찾았다고 말할 수 있을까?</p><details><summary>답과 해설 보기</summary><p>모델 식별 가능성·데이터 양·모델 오차·국소 최적점 문제가 남는다. 로그 가능도의 개선은 실제 상태 추정이나 제어 성능의 자동 보장이 아니다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–19 filtering·smoothing·MAP 상태열, pp.21–48 ML·파라미터 MAP, pp.50–67 EM과 Kalman 파라미터 학습.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec13-KalmanSmoother-MAP-ML-EM.pdf">공식 강의 슬라이드</a> · PDF 68페이지</li><li><a href="https://youtu.be/qHLLMg0Teg4">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-12.html">← 세션 12</a> · <a rel="next" href="lecture-14.html">세션 14 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="격자 대신 특징이나 신경망으로 가치를 표현하면 큰 상태 공간을 다룰 수 있다. 다만 Bellman 갱신과 회귀의 결합에는 별도의 안정성 문제가 있다.">
+    <title>CS287 04: 함수 근사: 회귀가 잘되어도 가치 반복은 발산할 수 있다 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-03.html">← 세션 03</a> · <a rel="next" href="lecture-05.html">세션 05 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 04</p><h1>04. 함수 근사: 회귀가 잘되어도 가치 반복은 발산할 수 있다</h1><p class="lead">격자 대신 특징이나 신경망으로 가치를 표현하면 큰 상태 공간을 다룰 수 있다. 다만 Bellman 갱신과 회귀의 결합에는 별도의 안정성 문제가 있다.</p><p>원 강의일: <time datetime="2019-09-10">2019-09-10</time> · Function Approximation / Feature-based Representations</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">표 전체 대신 값의 구조를 학습한다</a></li><li><a href="#concept-2">학습 목표값도 계속 바뀐다</a></li><li><a href="#concept-3">비팽창 근사가 주는 단서</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>표 전체 대신 값의 구조를 학습한다</h2><p>선형 근사는 Vθ(s)=φ(s)ᵀθ로 상태 특징을 공유한다. 가까운 상태의 정보가 서로 전이될 수 있어 데이터와 메모리를 절약하지만, 선택한 특징이 중요한 차이를 지우면 복구할 수 없다. 슬라이드의 Tetris·Pacman 예시는 원시 상태 수보다 가치에 유용한 표현을 찾는 문제를 보여준다. 신경망은 표현력을 늘리지만 모든 상태에서의 오차를 자동으로 통제하지는 않는다.</p></section>
+<section id="concept-2"><h2>학습 목표값도 계속 바뀐다</h2><p>근사 가치 반복은 표본 상태에서 Bellman 목표값을 만들고, 그 목표를 회귀로 맞춘 뒤 다시 목표를 갱신한다. 고정된 정답을 한 번 맞추는 지도학습과 다르다. 현재 근사의 오차가 다음 목표값으로 들어가므로, 각 단계의 회귀 손실이 작다는 사실만으로 전체 반복의 수렴을 결론낼 수 없다. 특히 회귀가 최소화하는 노름과 Bellman 연산자의 수축을 보이는 노름이 다를 수 있다.</p></section>
+<section id="concept-3"><h2>비팽창 근사가 주는 단서</h2><p>슬라이드는 상태 집계와 가중 평균 형태의 근사가 최대 노름에서 오차를 키우지 않는 조건을 다룬다. Bellman 수축과 이 성질을 함께 쓰면 안정성을 논의할 수 있다. 반면 일반 선형 회귀·신경망 근사는 같은 성질을 보장하지 않는다. 근사 정책 평가에서 정책의 방문 분포로 가중하는 논의와 근사 선형계획법도 소개되지만, 서로의 가정을 섞어 하나의 보장으로 읽어서는 안 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="함수 근사: 회귀가 잘되어도 가치 반복은 발산할 수 있다 수식">yᵢ = maxₐ E[R(sᵢ,a,s′) + γVθ(s′)]
+θnew = argminθ Σᵢ (φ(sᵢ)ᵀθ − yᵢ)²
+비팽창 조건: ‖Πv − Πw‖∞ ≤ ‖v − w‖∞</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 예: 두 상태의 실제 최적 가치는 0과 10인데 특징을 모두 φ=1로 만들면 어떤 θ도 두 값을 동시에 나타낼 수 없다. 균등 회귀의 해는 5로, 두 상태 모두 5만큼 틀린다. 학습률을 낮춰도 표현에서 사라진 구분은 돌아오지 않는다. 먼저 표현 오차인지, 최적화 실패인지, 반복의 불안정성인지 나누어 점검해야 한다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>훈련 회귀 손실이 감소하면 정책 성능도 반드시 좋아질까?</p><details><summary>답과 해설 보기</summary><p>아니다. 표본 밖 오차, 행동 간 가치 차이, 다음 Bellman 목표의 변화가 남는다. 특히 비슷한 행동의 순위가 바뀌는 곳은 작은 가치 오차도 정책을 바꿀 수 있다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–12 특징·회귀, pp.24–49 근사 가치 반복과 비팽창, pp.51–60 정책 반복·노름·LP.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec4-function-approximation.pdf">공식 강의 슬라이드</a> · PDF 60페이지</li><li><a href="https://youtu.be/I0LykEdXDPk">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-03.html">← 세션 03</a> · <a rel="next" href="lecture-05.html">세션 05 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

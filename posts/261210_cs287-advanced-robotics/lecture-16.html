@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="2019년 10월 24일 일정에는 Ike 산업 특강이 기재되어 있다. 공식 강의 페이지에는 슬라이드와 영상이 모두 n/a로 표시되어 있어 내용을 요약하지 않는다.">
+    <title>CS287 16: Ike 자율주행 트럭 특강: 공개 자료의 경계 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-15.html">← 세션 15</a> · <a rel="next" href="lecture-17.html">세션 17 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 16</p><h1>16. Ike 자율주행 트럭 특강: 공개 자료의 경계</h1><p class="lead">2019년 10월 24일 일정에는 Ike 산업 특강이 기재되어 있다. 공식 강의 페이지에는 슬라이드와 영상이 모두 n/a로 표시되어 있어 내용을 요약하지 않는다.</p><p>원 강의일: <time datetime="2019-10-24">2019-10-24</time> · INDUSTRY: Ike (self-driving trucks) Jur van den Berg and/or Sachin Patil</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">일정에서 확인할 수 있는 것</a></li><li><a href="#concept-2">대신 읽을 연결 질문 — 이 글의 보충 안내</a></li><li><a href="#concept-3">자료가 확보되면 보완할 항목</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>일정에서 확인할 수 있는 것</h2><p>주제는 self-driving trucks이며 연사 칸은 “Jur van den Berg and/or Sachin Patil”이다. 이는 일정의 표기를 옮긴 것이며 두 사람이 실제로 함께 발표했는지 확인한 기록은 아니다. 회사의 현재 자료나 다른 시기의 발표를 이 특강의 발언처럼 연결하지 않았다.</p></section>
+<section id="concept-2"><h2>대신 읽을 연결 질문 — 이 글의 보충 안내</h2><p>이 시점까지 배운 상태 추정·모션 플래닝·POMDP를 자율주행 트럭에 대입하면 어떤 변수가 추가될지 생각해 볼 수 있다. 차량의 제동 거리, 도로 구조, 다른 교통 참여자의 행동 불확실성은 모델을 정할 때 점검할 항목이다. 아래 계산은 그 연결을 돕기 위한 일반적인 역학 예제이며 Ike의 알고리즘·제품·발표 내용에 대한 설명이 아니다.</p></section>
+<section id="concept-3"><h2>자료가 확보되면 보완할 항목</h2><p>원 발표의 운행 영역, 센서 구성, 예측과 계획의 결합, 비상 대응, 평가 조건을 확인한 뒤에만 본문을 보완할 수 있다. 공개된 일정에 세션이 있다는 사실을 해당 기술이 실증되었다는 증거로 사용하지 않는다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Ike 자율주행 트럭 특강: 공개 자료의 경계 수식">보충 모델: 정지 거리 d = vτ + v²/(2a)
+v: 초기 속도, τ: 반응 지연, a&gt;0: 일정한 감속 크기
+평지·일정 감속이라는 단순화 아래의 계산</pre></section>
+<section id="example"><h2>보충 예제</h2><p>v=20 m/s, τ=0.5 s, a=5 m/s²이면 d=10+40=50 m다. 속도가 30 m/s이면 15+90=105 m가 된다. 이는 실제 트럭의 제동 성능이나 안전거리가 아니며 경사·노면·타이어·제어 오차를 생략한 학습용 예다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>이 페이지를 Ike 특강의 기술 요약으로 인용해도 될까?</p><details><summary>답과 해설 보기</summary><p>아니다. 공개 자료 부재를 기록하는 페이지다. 보충 질문과 계산은 원 특강의 내용으로 귀속해서는 안 된다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 일정의 2019-10-24 항목만 확인. 슬라이드·영상 미공개. 이 페이지의 역학 계산과 학습 질문은 별도의 보충 설명.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li>공식 일정에 공개 슬라이드 없음.</li><li>공식 일정에 공개 영상 없음. 원 발표의 기술 내용은 요약하지 않았다.</li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-15.html">← 세션 15</a> · <a rel="next" href="lecture-17.html">세션 17 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

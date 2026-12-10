@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Laura Smith의 강의는 행동 복제에서 DAgger·역강화학습·사람 영상으로부터의 학습까지, 전문가 데이터가 무엇을 알려 주는지 묻는다.">
+    <title>CS287 17: 모방학습: 행동을 복제할지 의도를 추정할지 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-16.html">← 세션 16</a> · <a rel="next" href="lecture-18.html">세션 18 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 17</p><h1>17. 모방학습: 행동을 복제할지 의도를 추정할지</h1><p class="lead">Laura Smith의 강의는 행동 복제에서 DAgger·역강화학습·사람 영상으로부터의 학습까지, 전문가 데이터가 무엇을 알려 주는지 묻는다.</p><p>원 강의일: <time datetime="2019-10-29">2019-10-29</time> · Imitation Learning -- Laura Smith</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">Behavior Cloning의 정답은 전문가 행동이다</a></li><li><a href="#concept-2">역강화학습은 보상을 추정한다</a></li><li><a href="#concept-3">사람의 시연은 로봇의 행동 라벨이 아니다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>Behavior Cloning의 정답은 전문가 행동이다</h2><p>관측과 전문가 행동 쌍으로 정책을 지도학습하면 보상을 직접 설계하지 않아도 된다. 문제는 정책의 작은 오차가 새로운 상태로 로봇을 밀어내고, 그 상태에서 다시 더 큰 오차를 낼 수 있다는 점이다. 학습 데이터에서의 정확도와 닫힌 루프 실행 성능은 다르다. DAgger는 학습 중인 정책이 방문한 상태에 전문가 라벨을 추가해 이 분포 차이를 줄인다. 전문가 호출 비용과 안전한 데이터 수집이 여전히 필요하다.</p></section>
+<section id="concept-2"><h2>역강화학습은 보상을 추정한다</h2><p>같은 행동을 설명하는 보상은 하나가 아닐 수 있다. 행동을 복제하는 대신 전문가가 무엇을 달성하려 했는지 추정하면 다른 상태나 형태의 로봇에 전이할 여지가 생기지만, 식별 불가능성과 최적화 문제가 추가된다. Maximum Entropy 접근은 관측한 궤적의 확률을 보상과 연결하고, 가능한 궤적 전체에 대한 정규화가 필요하다. 보상값이 큰 데모 하나만 찾는 문제와 다르다.</p></section>
+<section id="concept-3"><h2>사람의 시연은 로봇의 행동 라벨이 아니다</h2><p>VR teleoperation은 로봇 좌표의 행동 데이터를 얻는 한 방법이다. 반면 사람의 제3자 영상은 시점·신체·행동 공간이 달라 그대로 BC 데이터가 되지 않는다. 영상 후반의 목표 조건부 학습과 표현 정렬 논의는 그 간격을 줄이려는 시도다. “사람 영상을 쓴다”는 표현 뒤에 어떤 입력·라벨·대응 관계가 있는지 확인해야 한다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="모방학습: 행동을 복제할지 의도를 추정할지 수식">BC: minθ E_(s,a*)∼D[−log πθ(a*|s)]
+MaxEnt의 개념형: p(τ|w) ∝ exp(wᵀΦ(τ))
+정규화 Z(w)는 가능한 궤적과 환경 조건에 의존한다.</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 독립적으로 매 단계 1%의 치명적 실수를 하고 복구가 없는 100단계 작업에서 전부 무사할 확률은 0.99¹⁰⁰≈36.6%다. 실제 BC의 오차가 독립이라는 뜻은 아니다. 작은 단계별 오차만으로 긴 작업의 성공을 보장할 수 없음을 보여 주는 단순 예다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>DAgger는 전문가가 성공한 데모만 더 모으는 방법일까?</p><details><summary>답과 해설 보기</summary><p>핵심은 현재 정책이 실제로 방문한 상태에 전문가의 바람직한 행동을 라벨링하는 것이다. 기존 전문가 분포의 성공 데모만 늘리는 것과 다르다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 이미지 슬라이드 pp.3–16 BC, pp.16–31 의도·IRL, pp.33–41 영상·teleoperation. 영어 자막 약 14분 DAgger, 23–35분 IRL·MaxEnt, 46–60분 영상 학습을 대조했다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec17-imitation-learning.pdf">공식 강의 슬라이드</a> · PDF 41페이지</li><li><a href="https://youtu.be/8uQkk-JFHtA">공식 일정에 연결된 강의 영상</a> · <a href="https://youtu.be/8uQkk-JFHtA?t=840">DAgger (14:00)</a> / <a href="https://youtu.be/8uQkk-JFHtA?t=1380">역강화학습 (23:00)</a> / <a href="https://youtu.be/8uQkk-JFHtA?t=2760">영상과 teleoperation (46:00)</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-16.html">← 세션 16</a> · <a rel="next" href="lecture-18.html">세션 18 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

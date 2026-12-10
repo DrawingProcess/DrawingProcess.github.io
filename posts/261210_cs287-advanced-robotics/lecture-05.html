@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="선형 동역학과 이차 비용에서는 최적 피드백을 구조적으로 계산할 수 있다. 비선형 시스템에서는 이 해를 궤적 주변의 국소 문제로 재사용한다.">
+    <title>CS287 05: LQR에서 iLQR까지: 국소 모델로 피드백 만들기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-04.html">← 세션 04</a> · <a rel="next" href="lecture-06.html">세션 06 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 05</p><h1>05. LQR에서 iLQR까지: 국소 모델로 피드백 만들기</h1><p class="lead">선형 동역학과 이차 비용에서는 최적 피드백을 구조적으로 계산할 수 있다. 비선형 시스템에서는 이 해를 궤적 주변의 국소 문제로 재사용한다.</p><p>원 강의일: <time datetime="2019-09-12">2019-09-12</time> · LQR, iterative LQR / Differential Dynamic Programming</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">이차 가치함수가 닫히는 이유</a></li><li><a href="#concept-2">목표 궤적 주변으로 좌표를 옮긴다</a></li><li><a href="#concept-3">iLQR의 반복은 전역 해가 아니다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>이차 가치함수가 닫히는 이유</h2><p>xₜ₊₁=Aₜxₜ+Bₜuₜ에 이차 상태·입력 비용을 두면 Bellman 백업 뒤의 가치도 이차식이다. 시간 역순으로 Riccati 재귀를 계산하면 uₜ=−Kₜxₜ 형태의 피드백이 나온다. 일반적인 설정은 Q가 양의 준정부호, R이 양의 정부호다. 유한 지평과 무한 지평의 해를 구분해야 하며, 무한 지평의 안정화·수렴에는 안정화 가능성·검출 가능성 같은 조건을 확인해야 한다.</p></section>
+<section id="concept-2"><h2>목표 궤적 주변으로 좌표를 옮긴다</h2><p>비선형 로봇에서도 기준 궤적의 상태·입력에서 동역학을 미분하면 시간에 따라 바뀌는 Aₜ,Bₜ를 얻는다. 상태 편차 δx와 입력 편차 δu에 LQR을 적용하면 궤적을 따라가면서 오차를 수정할 수 있다. 기준 궤적이 실제 동역학을 만족하지 않으면 잔차에 해당하는 상수항도 필요하다. 현재 위치만 맞추는 조절과 움직이는 기준을 추종하는 문제는 같지 않다.</p></section>
+<section id="concept-3"><h2>iLQR의 반복은 전역 해가 아니다</h2><p>iLQR은 현재 궤적 주변의 선형 동역학·이차 비용으로 개선 방향을 구하고, 비선형 모델에서 다시 전개한다. 멀리 움직이면 국소 근사가 깨질 수 있어 스텝 크기나 정규화가 중요하다. DDP는 동역학의 이차 미분까지 고려하는 더 정교한 전개와 구분한다. 입력을 제한하는 장치가 필요하며, 계산 후 입력을 단순히 잘라 내면 원래 최적화 문제의 해와 달라진다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="LQR에서 iLQR까지: 국소 모델로 피드백 만들기 수식">Kₜ = (R + BₜᵀPₜ₊₁Bₜ)⁻¹BₜᵀPₜ₊₁Aₜ
+Pₜ = Q + AₜᵀPₜ₊₁Aₜ − AₜᵀPₜ₊₁BₜKₜ
+uₜ = −Kₜxₜ  (기본 LQR, 교차항 없는 비용)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: x₁=x₀+u₀, 비용 x₀²+u₀²+x₁²인 한 단계 문제에서 x₀=2라 하자. u₀에 대한 미분은 2u₀+2(2+u₀)이므로 최적 입력은 −1, 다음 상태는 1이다. 현재 상태 비용은 입력에 무관하지만 말단 비용이 행동을 바꾼다. 입력에 대한 비용을 키우면 더 약하게 교정한다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>불안정한 시스템에는 LQR을 사용할 수 없을까?</p><details><summary>답과 해설 보기</summary><p>개방루프 불안정성과 제어 가능성은 다르다. 불안정한 모드를 입력으로 안정화할 수 있는지가 중요하다. 다만 비선형 시스템의 국소 LQR이 모든 초기 상태를 안정화한다는 뜻은 아니다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.5–14 LQR, pp.20–31 궤적 추종·iLQR·DDP, pp.33–38 예제·제한·안정성.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec5-LQR.pdf">공식 강의 슬라이드</a> · PDF 48페이지</li><li><a href="https://youtu.be/S5LavPCJ5vw">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-04.html">← 세션 04</a> · <a rel="next" href="lecture-06.html">세션 06 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

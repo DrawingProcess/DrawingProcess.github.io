@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="걷기와 물체 조작에서는 언제 어디에 닿을지도 결정해야 한다. 접촉과 동역학을 같은 최적화 안에서 다루는 이유를 살펴본다.">
+    <title>CS287 09: 접촉을 포함한 궤적 최적화 — Igor Mordatch | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-08.html">← 세션 08</a> · <a rel="next" href="lecture-10.html">세션 10 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 09</p><h1>09. 접촉을 포함한 궤적 최적화 — Igor Mordatch</h1><p class="lead">걷기와 물체 조작에서는 언제 어디에 닿을지도 결정해야 한다. 접촉과 동역학을 같은 최적화 안에서 다루는 이유를 살펴본다.</p><p>원 강의일: <time datetime="2019-10-01">2019-10-01</time> · Optimization-based Control: Collocation, Shooting, MPC, Contact-Invariant Optimization (advanced) -- Igor Mordatch</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">접촉 순서가 이미 주어졌는가</a></li><li><a href="#concept-2">물리적 일관성을 부드럽게 강제한다</a></li><li><a href="#concept-3">최적 궤적을 반복 실행 가능한 정책으로</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>접촉 순서가 이미 주어졌는가</h2><p>공중 이동과 달리 보행은 발이 지면을 떠나는 순간과 다시 닿는 순간에 힘의 구조가 바뀐다. 발을 놓을 위치·시간을 모두 미리 정하면 문제는 쉬워지지만 발견할 수 있는 동작도 제한된다. 특강은 직접 collocation과 역동역학을 바탕으로 접촉이 있는 움직임을 최적화하는 문제로 확장한다. 상태·입력 외에 접촉 관련 변수를 어떻게 표현할지가 중요해진다.</p></section>
+<section id="concept-2"><h2>물리적 일관성을 부드럽게 강제한다</h2><p>접촉이 없으면 접촉력이 없어야 하고, 닿았을 때만 반력이 생겨야 한다. 이를 정확히 쓰면 비매끄럽거나 상보성 제약을 가진 어려운 문제가 된다. Contact-Invariant Optimization의 핵심 발상은 보조 변수를 두고 변수 간 일관성을 부드러운 비용으로 유도하면서 탐색을 쉽게 만드는 것이다. “접촉 불변”은 마찰이나 충돌을 무시한다는 뜻이 아니다. 완화된 문제의 해가 최종적으로 물리 조건을 얼마나 만족하는지 확인해야 한다.</p></section>
+<section id="concept-3"><h2>최적 궤적을 반복 실행 가능한 정책으로</h2><p>뒷부분은 궤적 최적화 결과를 정책 학습에 쓰는 방법을 소개한다. 특정 초기 상태에서 최적화한 제어와 넓은 상태 분포에서 동작하는 신경망 정책은 서로 다른 산출물이다. 최적화가 만든 상태·행동을 지도 신호로 사용하되, 정책에서 멀리 떨어진 상태의 해만 모으면 실제 정책의 방문 분포와 맞지 않을 수 있다. 슬라이드의 교대 최적화는 궤적과 정책이 서로 가까워지도록 만드는 구조를 보여준다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="접촉을 포함한 궤적 최적화 — Igor Mordatch 수식">이상적인 마찰 없는 법선 접촉의 보충 표기:
+간격 φ(q) ≥ 0,  법선력 λ ≥ 0,  φ(q)λ = 0
+완화된 탐색과 최종 물리 제약 검사는 별개다.</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 해석: φ=0.02 m이고 λ=100 N이면 2 N·m의 상보성 곱이 생긴다. 발이 지면 위에 떠 있는데 힘으로 지지하는 가짜 해다. 반대로 φ=0, λ=100 N은 이 상보성 조건을 만족한다. 다만 마찰·충격·균형 조건까지 만족한다는 뜻은 아니다. 위 식은 개념 설명용이며 특강의 전체 CIO 목적함수를 대신하지 않는다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>접촉 스케줄을 미리 주지 않으면 전역적으로 최선의 보행을 찾을까?</p><details><summary>답과 해설 보기</summary><p>탐색 자유도가 늘어날 뿐이다. 비볼록성·초기값·완화 가중치와 물리 모델의 제한이 남는다. 시뮬레이션에서 보기 좋은 동작과 실행 가능한 해를 구분해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF p.33 역동역학 목차, pp.60–95 접촉 최적화(특히 p.80 보조 변수), pp.96–138 정책 학습. 이미지 슬라이드는 렌더링해 확인했다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec9-direct-collocation-Mordatch.pdf">공식 강의 슬라이드</a> · PDF 138페이지</li><li><a href="https://youtu.be/pBCVQbZtv78">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-08.html">← 세션 08</a> · <a rel="next" href="lecture-10.html">세션 10 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

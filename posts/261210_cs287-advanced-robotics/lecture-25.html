@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pieter Abbeel의 회고는 완성된 수식보다 문제 선택과 실패·전환을 다룬다. 성과를 재현하고 다음 실험을 고르는 관점을 정리한다.">
+    <title>CS287 25: 논문이 만들어지는 과정: 알고리즘 뒤의 연구 판단 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-24.html">← 세션 24</a> · <a rel="next" href="lecture-26.html">세션 26 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 25</p><h1>25. 논문이 만들어지는 과정: 알고리즘 뒤의 연구 판단</h1><p class="lead">Pieter Abbeel의 회고는 완성된 수식보다 문제 선택과 실패·전환을 다룬다. 성과를 재현하고 다음 실험을 고르는 관점을 정리한다.</p><p>원 강의일: <time datetime="2019-12-03">2019-12-03</time> · Backstories behind how some papers were originated and came together</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">재현은 코드 실행 이상의 질문이다</a></li><li><a href="#concept-2">특정 로봇을 잘 다루는 것과 일반 알고리즘 만들기</a></li><li><a href="#concept-3">다음 결정을 바꾸는 작은 실험</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>재현은 코드 실행 이상의 질문이다</h2><p>강연은 DQN과 정책 최적화 등 연구가 어떤 어려움에서 이어졌는지 돌아본다. 움직이는 Bellman 목표와 고정된 지도학습 목표의 차이, 쉬운 환경과 어려운 제어 문제의 차이가 연구 방향을 바꾼다. 완성된 논문의 결과만 보면 자연스러워 보이는 선택도 실제로는 구현·평가·실패 원인을 구분하는 과정을 거친다. 회고의 인과 해석은 발표자의 설명으로 읽어야 한다.</p></section>
+<section id="concept-2"><h2>특정 로봇을 잘 다루는 것과 일반 알고리즘 만들기</h2><p>특정 과제의 풍부한 구조를 활용하면 성능을 높일 수 있지만 다른 문제로의 재사용성이 줄 수 있다. 일반적인 벤치마크에서 비교 가능한 방법은 확장성이 있지만 실제 과제의 중요한 구조를 놓칠 수도 있다. 강연은 보상 설계의 부담에서 역강화학습과 동역학 학습으로 관심이 옮겨가는 과정을 예로 든다. 한 알고리즘이 모든 연구 목적에서 우월하다는 결론은 아니다.</p></section>
+<section id="concept-3"><h2>다음 결정을 바꾸는 작은 실험</h2><p>35분 부근의 조언은 큰 시스템을 완성하기 전에 다음 판단에 필요한 최소 실험을 찾는 방향이다. 후반에는 guided policy search, 재현 가능한 비교 도구, meta-learning 같은 주제의 배경이 이어진다. “좋은 직관”을 사후에 붙이기보다 가설·비교군·판정 기준을 먼저 적는 습관으로 연결할 수 있다. 아래 실험 설계는 강연에서 영감을 얻은 보충 제안이며 원 발표의 구체적 실험 계획을 옮긴 것은 아니다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="논문이 만들어지는 과정: 알고리즘 뒤의 연구 판단 수식">보충 실험 기록:
+가설 → 한 번에 바꿀 변수 → 고정할 조건
+→ 비교군과 평가 metric → 실패해도 배울 수 있는 결론</pre></section>
+<section id="example"><h2>보충 예제</h2><p>모델 기반 정책이 실패할 때 전체 학습을 오래 돌리기보다, 동일한 시작 상태와 입력열로 실제·학습 모델의 1·5·20단계 예측을 먼저 비교할 수 있다. 한 단계부터 틀리면 모델·데이터를, 장기에서만 틀리면 누적 오차를, 예측은 맞는데 제어가 나쁘면 목적함수·계획을 점검한다. 이는 원인을 분리하기 위한 보충 실험 예다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>새 방법이 최종 점수에서 이기면 연구 가설이 모두 확인된 걸까?</p><details><summary>답과 해설 보기</summary><p>한 번의 점수 차이는 여러 원인으로 생길 수 있다. 반복 실험·동일 조건 비교·구성요소 제거와 실패 사례를 통해 주장 범위를 좁혀야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 영상 영어 자막: 약 9–18분 재현·정책 최적화·문제 선택, 22–35분 보상·모델·실험 판단, 50–55분 guided policy search·비교 도구, 64–69분 meta-learning. 개인적 회고를 독립된 역사적 검증으로 취급하지 않았다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li>공식 일정에 공개 슬라이드 없음.</li><li><a href="https://youtu.be/kr6k_SyKsh0">공식 일정에 연결된 강의 영상</a> · <a href="https://youtu.be/kr6k_SyKsh0?t=570">재현과 정책 최적화 (9:30)</a> / <a href="https://youtu.be/kr6k_SyKsh0?t=2110">연구 실험 판단 (35:10)</a> / <a href="https://youtu.be/kr6k_SyKsh0?t=3886">meta-learning (64:46)</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-24.html">← 세션 24</a> · <a rel="next" href="lecture-26.html">세션 26 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

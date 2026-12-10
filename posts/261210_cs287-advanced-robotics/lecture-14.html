@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="복도 두 곳이 똑같이 보일 때 평균 위치 하나는 위험할 수 있다. 가중 입자와 재표본화로 여러 가설을 유지하는 방법을 정리한다.">
+    <title>CS287 14: Particle Filter: 위치 후보를 하나로 뭉개지 않기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-13.html">← 세션 13</a> · <a rel="next" href="lecture-15.html">세션 15 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 14</p><h1>14. Particle Filter: 위치 후보를 하나로 뭉개지 않기</h1><p class="lead">복도 두 곳이 똑같이 보일 때 평균 위치 하나는 위험할 수 있다. 가중 입자와 재표본화로 여러 가설을 유지하는 방법을 정리한다.</p><p>원 강의일: <time datetime="2019-10-17">2019-10-17</time> · Particle Filters -- Wolfram Burgard</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">분포의 모양을 입자로 표현한다</a></li><li><a href="#concept-2">전이 표본과 중요도 가중치</a></li><li><a href="#concept-3">재표본화는 정보가 없는 곳을 되살리지 않는다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>분포의 모양을 입자로 표현한다</h2><p>입자 필터는 상태 후보 x⁽ⁱ⁾와 가중치 w⁽ⁱ⁾로 belief를 근사한다. 두 위치가 모두 가능하면 두 군집을 남길 수 있다. Gaussian처럼 한 봉우리만 표현하는 제한은 없지만, 유한한 입자가 모든 가능성을 충분히 덮는 것은 아니다. 차원이 커지거나 관측이 매우 날카로우면 필요한 입자 수가 크게 늘 수 있다.</p></section>
+<section id="concept-2"><h2>전이 표본과 중요도 가중치</h2><p>bootstrap 형태에서는 이전 입자를 운동 모델로 이동시키고 현재 관측의 가능도로 가중치를 갱신한다. 더 일반적인 proposal 분포를 쓰면 target과 proposal의 비율이 필요하다. 가능도만 곱하는 식을 아무 proposal에나 사용하면 잘못된 분포를 추적한다. 관측이 길게 누적되면 소수 입자에 가중치가 몰릴 수 있어 수치적 정규화와 퇴화를 관찰해야 한다.</p></section>
+<section id="concept-3"><h2>재표본화는 정보가 없는 곳을 되살리지 않는다</h2><p>재표본화는 높은 가중치의 후보를 복제하고 낮은 후보를 줄인다. 계산을 유망한 영역에 집중시키지만 다양성을 잃을 수 있다. 이미 모든 입자가 틀린 복도에 있다면 재표본화만으로 진짜 위치를 만들지 못한다. 특강은 전역 위치 추정과 kidnapped robot 문제를 다루며 무작위 입자 삽입 같은 복구 접근을 소개한다. 잦은 재표본화와 큰 입자 수는 서로 다른 처방이다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Particle Filter: 위치 후보를 하나로 뭉개지 않기 수식">xₜ⁽ⁱ⁾ ~ p(xₜ|xₜ₋₁⁽ⁱ⁾,uₜ)
+w̃ₜ⁽ⁱ⁾ = wₜ₋₁⁽ⁱ⁾ p(zₜ|xₜ⁽ⁱ⁾)
+wₜ⁽ⁱ⁾ = w̃ₜ⁽ⁱ⁾ / Σⱼw̃ₜ⁽ʲ⁾</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 두 위치 후보의 사전 가중치가 0.5씩이고 관측 가능도가 0.9와 0.1이면 정규화 후 가중치는 0.9와 0.1이다. 입자 10개를 무작위 재표본화하면 기대 개수는 9개와 1개지만 실제 개수는 달라질 수 있다. 기대값을 매번 정확히 보존하는 결정적 복사라고 생각하면 안 된다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>입자 평균이 장애물 안에 있으면 필터가 반드시 틀렸을까?</p><details><summary>답과 해설 보기</summary><p>두 유효 위치의 평균이 벽 안에 있을 수 있다. 다봉 분포에서는 평균만으로 결과를 요약하는 방식이 문제일 수 있으므로 군집과 가중치를 함께 봐야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.5–28 중요도 표본·재표본화, pp.29–58 위치 추정 예제, pp.59–62 한계·복구. 담당: Wolfram Burgard.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec14-particle-filters.pdf">공식 강의 슬라이드</a> · PDF 62페이지</li><li><a href="https://youtu.be/8k--yWn8_ds">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-13.html">← 세션 13</a> · <a rel="next" href="lecture-15.html">세션 15 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="상태와 전이 확률을 안다면 무엇을 계산할 수 있을까? 가치 반복·정책 반복·선형계획법은 같은 최적 정책 문제를 서로 다른 방식으로 푼다.">
+    <title>CS287 02: MDP: 행동 하나보다 정책을 구하는 이유 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-01.html">← 세션 01</a> · <a rel="next" href="lecture-03.html">세션 03 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 02</p><h1>02. MDP: 행동 하나보다 정책을 구하는 이유</h1><p class="lead">상태와 전이 확률을 안다면 무엇을 계산할 수 있을까? 가치 반복·정책 반복·선형계획법은 같은 최적 정책 문제를 서로 다른 방식으로 푼다.</p><p>원 강의일: <time datetime="2019-09-03">2019-09-03</time> · MDPs: Exact Methods</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">확률적 전이를 문제 정의에 넣는다</a></li><li><a href="#concept-2">Bellman 식은 미래의 최선 선택을 접는다</a></li><li><a href="#concept-3">계산 방식과 출력의 차이</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>확률적 전이를 문제 정의에 넣는다</h2><p>MDP는 상태 S, 행동 A, 전이 T, 보상 R, 할인율 γ와 시간 범위로 기술한다. 상태가 주어지면 과거 전체가 아니라 현재 상태와 행동만으로 다음 상태의 분포를 정할 수 있다는 Markov 가정이 핵심이다. 완전 관측은 센서가 완벽하다는 현실 주장이라기보다, 이 절에서 상태를 알고 있다고 두는 모델 가정이다. 유한 시간 문제에서는 남은 시간이 달라지면 최선의 행동도 달라지므로 시간 인덱스를 정책에 포함한다.</p></section>
+<section id="concept-2"><h2>Bellman 식은 미래의 최선 선택을 접는다</h2><p>가치 반복은 다음 상태의 현재 가치 추정치를 사용해 모든 행동의 기대 보상을 계산하고 최댓값을 취한다. 정책 반복은 특정 정책의 가치를 평가한 뒤 그 가치에 대해 탐욕적으로 정책을 개선한다. 유한 상태·행동, 유계 보상, 0≤γ&lt;1인 할인 문제에서 Bellman 최적 연산자는 최대 노름에 대한 수축이다. 무한 지평 할인 문제의 수렴 설명을 할인 없는 모든 문제에 그대로 적용하면 안 된다.</p></section>
+<section id="concept-3"><h2>계산 방식과 출력의 차이</h2><p>정책은 상태마다 행동을 지정한다. 미끄러지는 격자 세계에서 “앞으로 두 번, 오른쪽 한 번”은 실제 도착 위치가 달라지면 무너질 수 있지만, 정책은 새 상태에서 다음 행동을 다시 고른다. 슬라이드는 가치함수에 대한 부등식으로 같은 문제를 선형계획법으로 쓰는 방법과 엔트로피를 포함한 확장도 소개한다. 정확한 해법이라도 상태 수가 커지면 계산과 저장이 병목이 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="MDP: 행동 하나보다 정책을 구하는 이유 수식">Vₖ₊₁(s) = maxₐ Σₛ′ T(s′|s,a)[R(s,a,s′) + γVₖ(s′)]
+π(s) ∈ argmaxₐ Σₛ′ T(s′|s,a)[R(s,a,s′) + γV(s′)]</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 행동 A는 즉시 2점을 받고 종료한다. B는 즉시 0점, 다음 상태의 가치가 확률 0.5로 6점, 0.5로 0점이다. γ=0.9이면 B의 값은 2.7로 A보다 크다. γ=0.5이면 1.5가 되어 선택이 뒤집힌다. 할인율은 단순한 수치 안정화 인자만이 아니라 미래 보상의 상대적 가중치다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>가치 반복 한 번이 한 단계의 실제 로봇 실행을 뜻할까?</p><details><summary>답과 해설 보기</summary><p>아니다. Bellman 백업은 모델 위의 계산이다. 실제 환경에서 전이 데이터를 수집하는 행위와 가치함수 갱신 횟수는 구분해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 전체: MDP 정의, 가치 반복·정책 반복, 선형계획 및 엔트로피 확장.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec2-mdps-exact-methods.pdf">공식 강의 슬라이드</a> · PDF 60페이지</li><li><a href="https://youtu.be/H_9YQBN45fo">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-01.html">← 세션 01</a> · <a rel="next" href="lecture-03.html">세션 03 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

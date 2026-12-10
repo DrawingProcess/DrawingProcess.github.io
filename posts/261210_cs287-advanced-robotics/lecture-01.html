@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="CS287은 로봇의 부품보다 의사결정 알고리즘을 다룬다. 목표에 도달하는 행동을 고르는 문제를, 관측·모델·비용·피드백이라는 공통 언어로 정리한다.">
+    <title>CS287 01: 로봇 문제를 확률·최적화·학습으로 읽기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="next" href="lecture-02.html">세션 02 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 01</p><h1>01. 로봇 문제를 확률·최적화·학습으로 읽기</h1><p class="lead">CS287은 로봇의 부품보다 의사결정 알고리즘을 다룬다. 목표에 도달하는 행동을 고르는 문제를, 관측·모델·비용·피드백이라는 공통 언어로 정리한다.</p><p>원 강의일: <time datetime="2019-08-29">2019-08-29</time> · Course Introduction</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">상태를 안다는 가정부터 점검한다</a></li><li><a href="#concept-2">계획과 제어는 서로 다른 시간에 답한다</a></li><li><a href="#concept-3">실물 로봇이 알고리즘에 요구하는 것</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>상태를 안다는 가정부터 점검한다</h2><p>로봇이 가진 것은 세계의 정답 상태가 아니라 센서 측정값이다. 휠 오도메트리에는 누적 오차가 있고, 영상에는 가림과 모호성이 있다. 도입 영상의 위치 추정 사례는 이동 명령을 적분하는 것과 외부 관측으로 오차를 수정하는 것이 다른 일임을 보여준다. 이후 Bayes 필터와 POMDP는 이 차이를 수학적으로 다룬다. “현재 위치를 입력으로 받는 제어기”를 설계하기 전에 그 위치가 어떻게 추정되었는지 물어야 한다.</p></section>
+<section id="concept-2"><h2>계획과 제어는 서로 다른 시간에 답한다</h2><p>계획은 목표까지 갈 경로나 행동 순서를 정하고, 제어는 실제 상태가 예상에서 벗어났을 때 입력을 수정한다. 불확실한 세계에서는 한 번 계산한 명령열을 그대로 실행하는 것보다 관측에 따라 다시 행동을 선택하는 정책이 필요하다. 이 강의는 MDP에서 출발해 최적제어·궤적 최적화·상태 추정·학습으로 그 정책을 만드는 여러 경로를 연결한다.</p></section>
+<section id="concept-3"><h2>실물 로봇이 알고리즘에 요구하는 것</h2><p>영상은 시뮬레이션이나 게임의 성과를 물리 시스템으로 옮길 때 생기는 데이터 비용과 실패 문제를 제기한다. 데이터가 비싸면 샘플 효율이 중요하고, 실패가 위험하면 안전한 실험 범위가 필요하다. 따라서 학습 알고리즘의 성능 곡선만으로 시스템의 유용성을 판단하기 어렵다. 도입부의 자율주행·로봇 사례는 2019년 당시의 맥락이며 현재 제품 성능을 의미하지 않는다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="로봇 문제를 확률·최적화·학습으로 읽기 수식">관측 zₜ → 상태 추정 bₜ → 행동 선택 uₜ → 실제 시스템
+                         ↑          ↓
+                         └── 새 관측 ┘</pre></section>
+<section id="example"><h2>보충 예제</h2><p>이 글의 보충 예로, 이동 로봇의 “1 m 전진”을 생각해 보자. 모터 입력을 일정 시간 주는 것은 개방루프 실행이다. 위치 오차를 측정해 남은 거리를 줄이면 피드백 제어다. 장애물이 새로 나타나 경로를 바꾸면 재계획이다. 같은 임무 안에서도 세 기능을 구분해야 오류의 원인을 찾을 수 있다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>시뮬레이션에서 높은 보상을 얻은 정책을 실물에 바로 배치해도 될까?</p><details><summary>답과 해설 보기</summary><p>모델·센서·지연·안전 범위가 일치하는지 확인해야 한다. 높은 시뮬레이션 보상은 그 환경에서의 결과이며 실물에서의 신뢰성이나 실패 비용을 보장하지 않는다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 영상 영어 자막: 도입, 위치 추정 사례, 샘플 효율 논의. 공식 슬라이드 링크는 확인 시 404이므로 영상 기반으로 정리했다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li>공식 일정의 슬라이드 링크는 2026-12-10 확인 시 404. 끊긴 파일을 정상 자료처럼 연결하지 않았다.</li><li><a href="https://youtu.be/xWPViQ6LI-Q">공식 일정에 연결된 강의 영상</a> · <a href="https://youtu.be/xWPViQ6LI-Q?t=0">도입과 강의 방향 (0:00)</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="next" href="lecture-02.html">세션 02 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

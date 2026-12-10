@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="위치와 속도는 연속값이다. 격자 근사와 보간은 MDP 계산을 가능하게 하지만, 차원·해상도·동역학 오차 사이의 교환을 만든다.">
+    <title>CS287 03: 연속 상태를 격자로 바꾸면 무엇을 잃는가 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-02.html">← 세션 02</a> · <a rel="next" href="lecture-04.html">세션 04 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 03</p><h1>03. 연속 상태를 격자로 바꾸면 무엇을 잃는가</h1><p class="lead">위치와 속도는 연속값이다. 격자 근사와 보간은 MDP 계산을 가능하게 하지만, 차원·해상도·동역학 오차 사이의 교환을 만든다.</p><p>원 강의일: <time datetime="2019-09-05">2019-09-05</time> · Discretization of Continuous State Space MDPs</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">전이의 도착점을 격자에 연결한다</a></li><li><a href="#concept-2">격자를 푸는 것과 실제 상태에서 행동하는 것</a></li><li><a href="#concept-3">해상도를 올리기 전에 차원을 센다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>전이의 도착점을 격자에 연결한다</h2><p>연속 동역학을 한 번 적분하면 보통 격자 꼭짓점이 아닌 곳에 도착한다. 가장 가까운 꼭짓점으로 붙이면 구현은 쉽지만 값이 불연속적으로 바뀐다. 주변 꼭짓점에 가중치를 나눠 주면 보간된 다음 상태 가치를 계산할 수 있다. 가중치가 음수가 아니고 합이 1이면 이 조합을 이산 전이의 확률처럼 해석할 수도 있다. 삼각분할과 다중선형 보간은 이웃을 정하는 서로 다른 구조다.</p></section>
+<section id="concept-2"><h2>격자를 푸는 것과 실제 상태에서 행동하는 것</h2><p>가치함수를 격자에서 구한 뒤에도 실행 시의 연속 상태를 어떻게 처리할지 남는다. 가까운 격자의 정책을 복사하거나, 후보 행동을 실제 연속 모델로 한 단계 전개하고 보간된 말단 가치를 비교할 수 있다. 여러 단계 lookahead를 하면 당장의 격자 오차를 줄일 여지가 있지만 행동열 탐색 비용이 커진다. 슬라이드는 CEM으로 좋은 행동열을 반복적으로 찾아가는 방법도 연결한다.</p></section>
+<section id="concept-3"><h2>해상도를 올리기 전에 차원을 센다</h2><p>한 축의 격자 수를 두 배로 하면 d차원 격자는 2ᵈ배로 커진다. Mountain Car처럼 위치·속도 두 변수에서는 가능한 접근이 고자유도 로봇에서는 곧 막힌다. 슬라이드의 오차 보장은 비용·전이의 매끄러움 등 조건에 의존한다. 접촉이나 충돌 경계처럼 작은 상태 차이가 결과를 급변시키는 곳에서는 단순히 촘촘한 격자라고 충분하다고 보기 어렵다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="연속 상태를 격자로 바꾸면 무엇을 잃는가 수식">s′ = f(s,a),   V̂(s′) = Σᵢ wᵢ(s′)V(ξᵢ)
+wᵢ ≥ 0,  Σᵢ wᵢ = 1
+격자 크기 = mᵈ  (축마다 m개, 상태 차원 d)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 위치 0과 1의 가치가 각각 2와 6이면, 선형 보간에서 위치 0.25의 가치는 0.75×2+0.25×6=3이다. 최근접 근사는 2가 된다. 또 축마다 20점인 2차원 격자는 400점이지만, 6차원이면 64,000,000점이다. 보간의 정확도와 저장 비용을 함께 봐야 한다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>CEM이 좋은 행동열을 찾으면 전역 최적성이 증명될까?</p><details><summary>답과 해설 보기</summary><p>일반적으로 아니다. 표본을 뽑고 상위 표본에 분포를 맞추는 근사 탐색이다. 초기 분포·표본 수·반복 수에 영향을 받는다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.9–23 격자·보간·lookahead·CEM, pp.25–35 예제와 근사 오차 논의.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec3-discretization-of-continuous-state-space-MDPs.pdf">공식 강의 슬라이드</a> · PDF 35페이지</li><li><a href="https://youtu.be/mJlAfKc4990">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-02.html">← 세션 02</a> · <a rel="next" href="lecture-04.html">세션 04 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

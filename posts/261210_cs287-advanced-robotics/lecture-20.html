@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="실제 전이 데이터로 동역학을 배워 계획과 정책 개선에 쓴다. 모델의 오차를 정책이 악용하는 문제와 ensemble·적응·표현 학습을 살펴본다.">
+    <title>CS287 20: 모델 기반 RL: 예측이 좋은 모델과 제어에 좋은 모델 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-19.html">← 세션 19</a> · <a rel="next" href="lecture-21.html">세션 21 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 20</p><h1>20. 모델 기반 RL: 예측이 좋은 모델과 제어에 좋은 모델</h1><p class="lead">실제 전이 데이터로 동역학을 배워 계획과 정책 개선에 쓴다. 모델의 오차를 정책이 악용하는 문제와 ensemble·적응·표현 학습을 살펴본다.</p><p>원 강의일: <time datetime="2019-11-07">2019-11-07</time> · RL3: Model-based RL</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">실험으로 모델을 만들고 모델로 실험한다</a></li><li><a href="#concept-2">여러 모델은 불확실성의 단서를 준다</a></li><li><a href="#concept-3">표현과 실제 소요 시간을 함께 본다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>실험으로 모델을 만들고 모델로 실험한다</h2><p>상태·행동·다음 상태 데이터를 수집해 전이 모델을 학습하고, 그 안에서 정책이나 행동열을 개선한 뒤 실제 환경에서 다시 데이터를 모은다. 적은 실물 데이터로 많은 가상 실험을 할 수 있지만, 한 단계 예측 오차가 작아도 긴 rollout에서 오차가 누적될 수 있다. 특히 정책이 모델의 오류가 유리한 곳을 찾아가면 학습 손실과 실제 성과가 반대로 움직일 수 있다.</p></section>
+<section id="concept-2"><h2>여러 모델은 불확실성의 단서를 준다</h2><p>ensemble은 서로 다른 예측을 비교해 단일 모델에 과도하게 맞춘 정책을 줄이려는 접근이다. ME-TRPO는 여러 모델을 활용한 정책 최적화, MB-MPO는 모델 차이에 빠르게 적응하는 정책 학습을 다룬다. 모델들이 같은 데이터 편향을 공유하면 모두 비슷하게 틀릴 수 있으므로 ensemble의 일치가 실제 정답의 증명은 아니다. 새 실물 데이터를 모으는 단계가 중요하다.</p></section>
+<section id="concept-3"><h2>표현과 실제 소요 시간을 함께 본다</h2><p>픽셀을 그대로 예측하는 대신 제어에 유용한 latent dynamics를 배울 수 있다. 후반 슬라이드는 World Models·SOLAR·PlaNet·visual foresight 등 서로 다른 접근을 소개한다. 영상 재현이 그럴듯하다는 것과 작은 접촉·목표 위치 오차가 제어에 충분하다는 것은 다르다. 비동기 수집·모델 학습·정책 개선은 벽시계 시간을 줄이려는 구조이며, 샘플 효율과 실행 시간을 분리해 읽어야 한다. 모두 2019년까지의 강의 맥락이다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="모델 기반 RL: 예측이 좋은 모델과 제어에 좋은 모델 수식">모델 학습 예: minθ Σ‖fθ(sₜ,aₜ) − sₜ₊₁‖²
+실물 데이터 D → 모델들 {fθᵢ} → 계획/정책 개선
+→ 실제 실행 → 새로운 D → 반복</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: 스칼라 선형계의 한 단계 모델 오차가 매번 최대 ε이고 상태 민감도가 L이라면 H단계 오차의 단순 상한은 εΣₖ₌₀ᴴ⁻¹Lᵏ 형태다. ε=0.01, L=1, H=20이면 0.2다. 이는 강의의 실험 수치가 아니라, rollout 길이와 모델 오차를 함께 봐야 하는 이유를 보여 주는 단순 상한이다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>학습한 모델을 사용하면 model-free 방법보다 항상 유리할까?</p><details><summary>답과 해설 보기</summary><p>모델 오차·모델 학습 및 계획 비용·데이터 범위에 따라 다르다. 어떤 자원 제약 아래 어떤 metric을 비교하는지 먼저 정해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–21 모델 학습·ME-TRPO·MB-MPO, pp.23–49 비동기 모델 기반 RL, pp.51–73 표현·world model·예측 제어.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec20-RL-III-model-based.pdf">공식 강의 슬라이드</a> · PDF 73페이지</li><li><a href="https://youtu.be/Y2XBiUtZo1k">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-19.html">← 세션 19</a> · <a rel="next" href="lecture-21.html">세션 21 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

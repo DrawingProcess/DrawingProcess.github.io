@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="영상에서 Hayk Martirosyan은 사람을 따라가며 장애물을 피하는 드론을 설명한다. 상태 추정·depth·계획·하드웨어의 결합이 핵심이다.">
+    <title>CS287 24: Skydio: 자율비행은 센서에서 테스트까지 하나의 시스템 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-23.html">← 세션 23</a> · <a rel="next" href="lecture-25.html">세션 25 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 24</p><h1>24. Skydio: 자율비행은 센서에서 테스트까지 하나의 시스템</h1><p class="lead">영상에서 Hayk Martirosyan은 사람을 따라가며 장애물을 피하는 드론을 설명한다. 상태 추정·depth·계획·하드웨어의 결합이 핵심이다.</p><p>원 강의일: <time datetime="2019-11-26">2019-11-26</time> · INDUSTRY: Skydio (drones): Adam Bry/Hayk Martirosyan</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">좋은 영상만으로는 좋은 상태 추정이 되지 않는다</a></li><li><a href="#concept-2">장애물 거리는 동작 가능한 시간으로 바뀐다</a></li><li><a href="#concept-3">추적 목표와 안전·회귀 테스트를 함께 둔다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>좋은 영상만으로는 좋은 상태 추정이 되지 않는다</h2><p>드론은 자신의 움직임과 주변 구조를 동시에 추정하면서 실시간으로 움직여야 한다. 영상은 카메라 위치·gimbal·기체·진동·전력·연산을 통합하는 문제를 다룬다. rolling shutter와 진동은 단순한 화질 저하를 넘어 여러 픽셀이 같은 시각에 관측되었다는 기하 가정을 깨뜨릴 수 있다. 이를 모델링할지 하드웨어에서 줄일지 결정하는 것도 자율 시스템 설계의 일부다.</p></section>
+<section id="concept-2"><h2>장애물 거리는 동작 가능한 시간으로 바뀐다</h2><p>depth는 어느 방향에 장애물이 얼마나 가까이 있는지 알려 주지만, 속도와 지연을 고려하지 않으면 충돌을 피하기 어렵다. 영상은 시야·정지 거리·동적 물체·물과 렌즈 오염 같은 실패 원인을 구체적으로 다룬다. 정적인 장면을 가정한 다중 시점 기하에 움직이는 사람이 들어오면 잘못된 깊이가 나올 수 있다. semantic tracking과 기하 추정의 역할을 구분해야 한다.</p></section>
+<section id="concept-3"><h2>추적 목표와 안전·회귀 테스트를 함께 둔다</h2><p>사람이 화면에 잘 보이게 따라가는 목적과 장애물을 피하는 목적은 충돌할 수 있다. 계획은 대상의 움직임과 관측 불확실성을 반영해야 한다. 후반의 시뮬레이션 테스트는 한 실패를 고친 변경이 다른 상황을 망가뜨리지 않는지 확인하는 문제로 이어진다. 이 자료는 2019년 제품·개발 경험에 관한 강연이며 현재 Skydio의 센서 구성이나 성능 사양으로 사용하면 안 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Skydio: 자율비행은 센서에서 테스트까지 하나의 시스템 수식">보충 안전 거리 모델:
+dstop ≈ vτ + v²/(2amax)
+센서 유효 거리 &gt; dstop + 추정·제어 오차 여유
+τ에는 감지·추론·계획·구동 지연이 포함된다.</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: v=8 m/s, 총 지연 0.2 s, 감속 4 m/s²라면 단순 정지 거리는 1.6+8=9.6 m다. 지연만 0.5 s로 늘면 12 m가 된다. 영상의 드론 사양이 아니라, 추론 지연이 감지 거리 요구로 바뀌는 과정을 보여 주는 계산이다. 공기역학·방향 전환·안전 여유는 별도다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>depth 신경망의 평균 오차만 줄이면 안전성이 보장될까?</p><details><summary>답과 해설 보기</summary><p>평균 오차 외에 가까운 장애물의 누락·지연·동적 물체·센서 이상·계획의 실패가 남는다. 각 단계와 전체 닫힌 루프의 테스트가 필요하다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 영상 영어 자막: 0:07 실제 발표자 Hayk Martirosyan, 15–21분 calibration·rolling shutter·정지 거리, 25–35분 센서·depth 실패, 45–55분 추적·계획·테스트. 공식 일정에는 Adam Bry/Hayk Martirosyan으로 표기되어 있다.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li>공식 일정에 공개 슬라이드 없음.</li><li><a href="https://youtu.be/Yizyv8MpYfg">공식 일정에 연결된 강의 영상</a> · <a href="https://youtu.be/Yizyv8MpYfg?t=7">발표자 소개 (0:07)</a> / <a href="https://youtu.be/Yizyv8MpYfg?t=939">추정과 calibration (15:39)</a> / <a href="https://youtu.be/Yizyv8MpYfg?t=1099">rolling shutter (18:19)</a> / <a href="https://youtu.be/Yizyv8MpYfg?t=3280">테스트 (54:40)</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-23.html">← 세션 23</a> · <a rel="next" href="lecture-25.html">세션 25 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="로봇 궤적의 변수는 서로 다른 단위와 곡률을 가진다. 경사하강·Newton·자연경사는 어떤 공간의 거리를 기준으로 개선하는지부터 다르다.">
+    <title>CS287 06: 최적화: 경사 방향보다 스텝의 크기가 문제일 때 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-05.html">← 세션 05</a> · <a rel="next" href="lecture-07.html">세션 07 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 06</p><h1>06. 최적화: 경사 방향보다 스텝의 크기가 문제일 때</h1><p class="lead">로봇 궤적의 변수는 서로 다른 단위와 곡률을 가진다. 경사하강·Newton·자연경사는 어떤 공간의 거리를 기준으로 개선하는지부터 다르다.</p><p>원 강의일: <time datetime="2019-09-17">2019-09-17</time> · Unconstrained Optimization</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">내려가는 방향과 내려가는 보장은 다르다</a></li><li><a href="#concept-2">곡률을 쓰는 Newton 방법</a></li><li><a href="#concept-3">정책의 파라미터 거리와 분포 거리는 다르다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>내려가는 방향과 내려가는 보장은 다르다</h2><p>미분 가능한 목적함수에서 −∇f는 유클리드 거리 제약 아래 가장 가파른 감소 방향이다. 그렇지만 너무 큰 스텝을 택하면 오히려 값이 커진다. backtracking line search는 충분한 감소 조건을 만족할 때까지 스텝을 줄인다. 볼록 문제에서는 국소 최적점이 전역 최적점이지만, 로봇의 일반적인 비선형 궤적 문제에서는 이 결론을 사용할 수 없다. 미분값이 0인 점도 비볼록 문제에서는 안장점일 수 있다.</p></section>
+<section id="concept-2"><h2>곡률을 쓰는 Newton 방법</h2><p>이차 근사에 기반한 Newton 방향은 Hessian을 이용해 좌표별 곡률을 보정한다. 강한 이방성 때문에 경사하강이 계곡을 지그재그로 내려가는 상황에서 효과적이다. 매번 Hessian을 구성하고 선형계를 푸는 비용이 있으므로 준Newton 근사나 구조화된 선형대수가 중요해진다. 비볼록 영역의 부정부호 Hessian에서는 감소 방향이 아닐 수 있어 정규화·신뢰영역 등 별도 처리가 필요하다.</p></section>
+<section id="concept-3"><h2>정책의 파라미터 거리와 분포 거리는 다르다</h2><p>같은 크기의 θ 변화라도 정책이 만드는 행동 분포의 변화는 다를 수 있다. 자연경사는 Fisher 정보로 정의되는 국소 기하를 사용한다. 슬라이드는 좌표계 변환에 대한 Newton 방법과 자연경사의 불변성을 다룬다. 이는 뒤의 TRPO를 이해하는 연결점이다. Momentum·RMSprop·Adam도 소개되지만, 적응적 학습률이 모든 제약이나 비볼록성을 해결하는 것은 아니다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="최적화: 경사 방향보다 스텝의 크기가 문제일 때 수식">경사하강: Δx = −∇f(x)
+Newton: H(x)Δx = −∇f(x)
+자연경사: F(θ)Δθ = ∇θJ(θ)  (최대화 방향)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: f(x,y)=0.5x²+50y²에서 Hessian은 diag(1,100)이다. (1,1)에서 학습률 0.1의 경사하강은 (0.9,−9)로 가며 값을 크게 키운다. 정확한 Newton 스텝은 (−1,−1)이므로 이 볼록 이차식의 해 (0,0)에 한 번에 도달한다. 이 예는 단위와 곡률이 스텝 선택에 미치는 영향을 드러낸다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>Newton 방법이 항상 한 번에 해를 구할까?</p><details><summary>답과 해설 보기</summary><p>정확한 Hessian과 전체 스텝을 쓰는 비특이 볼록 이차식에서는 그렇다. 일반 비선형 함수에서는 국소 근사이므로 반복과 스텝 조절이 필요하다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.5–22 볼록성·경사하강·line search, pp.25–35 Newton, pp.38–45 자연경사·적응적 방법.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec6-unconstrained-optimization.pdf">공식 강의 슬라이드</a> · PDF 45페이지</li><li><a href="https://youtu.be/77dOsZbAGgU">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-05.html">← 세션 05</a> · <a rel="next" href="lecture-07.html">세션 07 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

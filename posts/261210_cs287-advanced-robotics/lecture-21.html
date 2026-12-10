@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="시뮬레이터의 step 함수 안에는 여러 근사가 들어 있다. 강체 방정식부터 수치 적분과 충돌 검사까지 나누어 보면 sim-to-real 오차의 원인을 찾기 쉽다.">
+    <title>CS287 21: 물리 시뮬레이터: 동역학·적분·충돌·접촉 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-20.html">← 세션 20</a> · <a rel="next" href="lecture-22.html">세션 22 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 21</p><h1>21. 물리 시뮬레이터: 동역학·적분·충돌·접촉</h1><p class="lead">시뮬레이터의 step 함수 안에는 여러 근사가 들어 있다. 강체 방정식부터 수치 적분과 충돌 검사까지 나누어 보면 sim-to-real 오차의 원인을 찾기 쉽다.</p><p>원 강의일: <time datetime="2019-11-12">2019-11-12</time> · How do simulators work?</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">방정식의 상태와 파라미터를 정한다</a></li><li><a href="#concept-2">연속 시간을 이산 시간으로 옮긴다</a></li><li><a href="#concept-3">겹침을 찾는 것과 반력을 구하는 것</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>방정식의 상태와 파라미터를 정한다</h2><p>강체 운동은 질량·관성·힘·토크로 기술하고, 관절계는 일반화 좌표와 Lagrange 방정식으로 나타낼 수 있다. 관성·마찰·관절 구조가 틀리면 적분기를 정교하게 해도 다른 시스템을 계산한다. URDF는 기구 구조와 파라미터를 전달하는 형식이지 실제 접촉이나 구동기 지연이 정확하다는 인증이 아니다. 점질량·강체·변형체 중 어떤 모델을 쓰는지부터 명시해야 한다.</p></section>
+<section id="concept-2"><h2>연속 시간을 이산 시간으로 옮긴다</h2><p>Forward Euler는 현재 기울기로 다음 상태를 계산한다. Backward Euler는 다음 상태의 기울기가 식에 들어가므로 암시적 방정식을 풀어야 한다. semi-implicit Euler는 속도와 위치 갱신 순서를 달리한다. Runge–Kutta의 높은 차수도 불연속 접촉과 큰 time step을 무조건 해결하지는 않는다. 적분 정확도, 안정성, 계산 비용은 서로 다른 평가축이다.</p></section>
+<section id="concept-3"><h2>겹침을 찾는 것과 반력을 구하는 것</h2><p>broad phase는 충돌 가능성이 있는 쌍을 빠르게 줄이고 narrow phase는 구체적인 형상 관계를 계산한다. GJK·EPA 같은 기하 계산 뒤에 접촉 충격량과 마찰을 처리하는 단계가 남는다. 충돌 검사가 정확해도 접촉 force 모델이 틀릴 수 있다. 시간 간격이 크면 빠른 물체가 얇은 장애물을 건너뛰는 등 샘플링 문제도 생긴다. 접촉 반복 계산의 허용오차 역시 정책이 이용할 수 있는 시뮬레이션 특성이 된다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="물리 시뮬레이터: 동역학·적분·충돌·접촉 수식">일반화 동역학의 보충 표기:
+M(q)q̈ + C(q,q̇)q̇ + g(q) = τ + J(q)ᵀλ
+명시적 Euler: xₜ₊₁ = xₜ + Δt f(xₜ)
+암시적 Euler: xₜ₊₁ = xₜ + Δt f(xₜ₊₁)</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 계산: ẋ=−10x에서 explicit Euler는 xₖ₊₁=(1−10Δt)xₖ다. Δt=0.25이면 계수가 −1.5라 해가 발산한다. 실제 연속계는 감쇠한다. 같은 간격의 implicit Euler 계수는 1/(1+2.5)=2/7로 안정하지만, 정확한 감쇠 속도와 일치한다는 뜻은 아니다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>time step을 줄이면 모든 현실 격차가 없어질까?</p><details><summary>답과 해설 보기</summary><p>수치 적분 오차를 줄일 수 있지만 틀린 질량·마찰·센서·구동기 모델은 그대로다. 방정식의 모델 오차와 수치 해법의 오차를 구분해야 한다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.4–13 Newton·Lagrange·마찰·URDF, pp.15–18 적분, pp.20–29 충돌·접촉.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec21-physics-simulation.pdf">공식 강의 슬라이드</a> · PDF 29페이지</li><li><a href="https://youtu.be/HRp6DH5M7Co">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-20.html">← 세션 20</a> · <a rel="next" href="lecture-22.html">세션 22 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

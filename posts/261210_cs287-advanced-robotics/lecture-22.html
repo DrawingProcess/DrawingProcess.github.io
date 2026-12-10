@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Josh Tobin의 특강은 시뮬레이션 데이터가 현실에서 실패하는 이유와, system identification·domain adaptation·randomization의 역할을 구분한다.">
+    <title>CS287 22: Sim2Real: 현실을 닮게 할지 변화에 견디게 할지 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link rel="stylesheet" href="asset/course.css?v=20261210">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-21.html">← 세션 21</a> · <a rel="next" href="lecture-23.html">세션 23 →</a></nav><header><p class="text-muted"><time datetime="2026-12-10">2026년 12월 10일</time> · CS287 세션 22</p><h1>22. Sim2Real: 현실을 닮게 할지 변화에 견디게 할지</h1><p class="lead">Josh Tobin의 특강은 시뮬레이션 데이터가 현실에서 실패하는 이유와, system identification·domain adaptation·randomization의 역할을 구분한다.</p><p>원 강의일: <time datetime="2019-11-19">2019-11-19</time> · Sim2Real -- Josh Tobin</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#concept-1">시뮬레이션은 학습 외에도 쓸 곳이 있다</a></li><li><a href="#concept-2">세 접근이 겨냥하는 것이 다르다</a></li><li><a href="#concept-3">랜덤 범위도 설계 대상이다</a></li><li><a href="#equations">수식과 계산 흐름</a></li><li><a href="#example">보충 예제</a></li><li><a href="#review">확인 질문</a></li><li><a href="#sources">자료와 읽기 범위</a></li></ul></nav><section id="concept-1"><h2>시뮬레이션은 학습 외에도 쓸 곳이 있다</h2><p>시뮬레이터는 값싼 라벨과 반복 가능한 조건을 제공한다. 실제 배치가 어렵더라도 알고리즘 프로토타이핑·소프트웨어 디버깅·시스템 회귀 테스트에 유용하다. 다만 모델의 틀린 가정과 오차는 시간에 따라 누적되고, 신경망이 눈에 잘 띄지 않는 렌더링 차이에 과적합할 수 있다. 보기 좋은 영상만으로 현실과의 동등성을 판단할 수 없다.</p></section>
+<section id="concept-2"><h2>세 접근이 겨냥하는 것이 다르다</h2><p>system identification은 실제 데이터로 동역학·센서 파라미터를 맞춘다. domain adaptation은 시뮬레이션과 실물의 표현 또는 데이터 분포 차이를 줄인다. domain randomization은 조명·배경·질량·마찰·지연 등을 바꿔 한 환경에만 의존하지 않는 정책을 학습한다. 세 방법은 결합 가능하다. 특히 시각적 변화와 동역학 변화는 서로 다른 실패를 겨냥하므로 무엇을 randomize했는지 확인해야 한다.</p></section>
+<section id="concept-3"><h2>랜덤 범위도 설계 대상이다</h2><p>너무 좁으면 실제 환경을 덮지 못하고, 지나치게 넓으면 불필요하게 어려운 문제를 풀거나 보수적인 정책이 될 수 있다. 후반의 Automatic Domain Randomization은 경계 조건에서의 성능을 보고 범위를 넓히거나 줄이는 방식이다. 이 특강은 recurrent 정책의 적응과 real-sim-real 순환도 다룬다. 랜덤화로 높은 시뮬레이션 성능을 얻었다는 사실만으로 실물 전이의 성공을 결론내릴 수 없으며, 별도의 실물 평가가 필요하다.</p></section>
+<section id="equations"><h2>수식과 계산 흐름</h2><pre class="equation" tabindex="0" role="region" aria-label="Sim2Real: 현실을 닮게 할지 변화에 견디게 할지 수식">표준 randomization의 개념형:
+maxπ E_ξ∼p(ξ)[J(π; 환경 파라미터 ξ)]
+ξ 예: 질량·마찰·센서 지연·조명
+평균 성과 최적화 ≠ 모든 ξ에서의 최악 조건 보장</pre></section>
+<section id="example"><h2>보충 예제</h2><p>보충 예: 훈련에서 마찰계수 0.4–0.8만 썼는데 실물은 0.2라면 “무작위로 학습했다”는 말이 충분하지 않다. 범위를 넓히기 전에 실제 마찰을 추정하고 어떤 미끄럼 실패가 생기는지 기록하는 것이 도움이 된다. 범위 안에 있더라도 다변수 조합·접촉 모델 자체가 틀릴 수 있어 실물 테스트는 남는다.</p></section>
+<section id="review"><h2>확인 질문</h2><p>domain randomization은 현실을 정확히 복제하는 방법일까?</p><details><summary>답과 해설 보기</summary><p>정확한 단일 복제보다 여러 변화에 견디거나 관측으로 적응하도록 학습하는 접근이다. 실제 분포를 추정하는 system identification과 목적을 구분하면 함께 설계하기 쉽다.</p></details></section>
+<section id="sources"><h2>자료와 읽기 범위</h2><p>공식 슬라이드 PDF pp.20–58 시뮬레이션 용도·gap·설계, pp.60–99 adaptation·randomization, pp.100–159 해석·확장·ADR. 담당: Josh Tobin.</p><ul><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/">Berkeley CS287 Fall 2019 공식 일정</a> · 해당 날짜의 항목</li><li><a href="https://people.eecs.berkeley.edu/~pabbeel/cs287-fa19/slides/Lec22-sim2real-JoshTobin.pdf">공식 강의 슬라이드</a> · PDF 161페이지</li><li><a href="https://youtu.be/ac_W9IgKX2c">공식 일정에 연결된 강의 영상</a></li></ul><p>세션 번호는 공식 일정의 날짜순으로 이 글에서 부여했다. 슬라이드·영상 제목의 원 번호와 다를 수 있다. 설명의 기호를 통일했으며 보충 계산·질문은 원 강의의 실험 결과나 숙제 해답이 아니다. 원 강의·원 논문의 저작권은 각 저자에게 있다.</p></section>
+<nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#lectures">전체 세션 목차</a> · <a rel="prev" href="lecture-21.html">← 세션 21</a> · <a rel="next" href="lecture-23.html">세션 23 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>
