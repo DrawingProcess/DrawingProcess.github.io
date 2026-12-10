@@ -1,0 +1,413 @@
+{
+  "title": "2026년 12월 로보틱스: VLA·월드 모델·에이전트와 산업화의 조건",
+  "as_of": "2026-12-10",
+  "language": "ko",
+  "sources": [
+    {
+      "id": "ifr-industrial",
+      "title": "IFR World Robotics 2026: Industrial Robots Executive Summary",
+      "url": "https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf",
+      "kind": "시장 통계",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "ifr-outlook",
+      "title": "IFR: Five Million Robots now Operate in Factories Globally",
+      "url": "https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally",
+      "kind": "시장 통계·전망",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "ifr-service",
+      "title": "IFR: Global Sales of Professional Service Robots Surge 24%",
+      "url": "https://ifr.org/ifr-press-releases/news/global-sales-of-professional-service-robots-surge-24-percent",
+      "kind": "시장 통계",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "worldmodels",
+      "title": "World Models (2018)",
+      "url": "https://arxiv.org/abs/1803.10122",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "planet",
+      "title": "Learning Latent Dynamics for Planning from Pixels: PlaNet (2018/2019)",
+      "url": "https://arxiv.org/abs/1811.04551",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "dreamer",
+      "title": "Dream to Control: Learning Behaviors by Latent Imagination (2019/2020)",
+      "url": "https://arxiv.org/abs/1912.01603",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "qtopt",
+      "title": "QT-Opt: Scalable Deep Reinforcement Learning for Vision-Based Robotic Manipulation",
+      "url": "https://arxiv.org/abs/1806.10293",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "act",
+      "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware: ACT/ALOHA",
+      "url": "https://arxiv.org/abs/2304.13705",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "diffusion",
+      "title": "Diffusion Policy (2023 original paper)",
+      "url": "https://diffusion-policy.cs.columbia.edu/diffusion_policy_2023.pdf",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "onedp",
+      "title": "One-Step Diffusion Policy",
+      "url": "https://arxiv.org/abs/2410.21257",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "rt2",
+      "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
+      "url": "https://arxiv.org/abs/2307.15818",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "oxe",
+      "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models",
+      "url": "https://robotics-transformer-x.github.io/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "octo",
+      "title": "Octo: An Open-Source Generalist Robot Policy",
+      "url": "https://octo-models.github.io/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "openvla",
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model",
+      "url": "https://openvla.github.io/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "pi0",
+      "title": "π0: Our First Generalist Policy (2024-10-31)",
+      "url": "https://www.pi.website/blog/pi0",
+      "kind": "공식 연구 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "pi0paper",
+      "title": "π0: A Vision-Language-Action Flow Model for General Robot Control",
+      "url": "https://www.pi.website/download/pi0.pdf",
+      "kind": "기술 보고서",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "pi05",
+      "title": "π0.5: a VLA with Open-World Generalization (2025-04-22)",
+      "url": "https://www.pi.website/blog/pi05",
+      "kind": "공식 연구 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "n1",
+      "title": "NVIDIA Isaac GR00T N1 (2025-03-17)",
+      "url": "https://research.nvidia.com/publication/2025-03_nvidia-isaac-gr00t-n1-open-foundation-model-humanoid-robots",
+      "kind": "공식 연구 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "dreamzero",
+      "title": "DreamZero: World Action Models are Zero-shot Policies",
+      "url": "https://arxiv.org/abs/2602.15922",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "tau",
+      "title": "τ0-WM: A Unified Video-Action World Model for Robotic Manipulation",
+      "url": "https://tau0-wm.github.io/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "wam-strict",
+      "title": "World Action Models: The Next Frontier in Embodied AI",
+      "url": "https://openmoss.ai/Awesome-WAM/",
+      "kind": "서베이·공식 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "wam-broad",
+      "title": "World Action Models: A Survey",
+      "url": "https://world-action-models.github.io/",
+      "kind": "서베이·공식 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "gr00t2",
+      "title": "GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation",
+      "url": "https://research.nvidia.com/labs/gear/gr00t-2/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "agentic",
+      "title": "Towards Agentic Robots: Model, Data, Environment, and Harness",
+      "url": "https://arxiv.org/abs/2610.20442",
+      "kind": "서베이·프리프린트",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "agentic-repo",
+      "title": "Towards Agentic Robots companion repository, v2 update 2026-12-03",
+      "url": "https://github.com/chonghanqin/awesome-agentic-robots",
+      "kind": "저자 저장소",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "aspire",
+      "title": "ASPIRE: Agentic /Skills Discovery for Robotics",
+      "url": "https://research.nvidia.com/labs/gear/aspire/",
+      "kind": "공식 연구 페이지",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "aspire-code",
+      "title": "NVlabs/ASPIRE",
+      "url": "https://github.com/NVlabs/ASPIRE",
+      "kind": "공식 코드 저장소",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "hierarchy",
+      "title": "Hierarchical Vision-Language Planning for Multi-Step Humanoid Manipulation",
+      "url": "https://arxiv.org/abs/2506.22827",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "agibot",
+      "title": "AgiBot World Colosseo",
+      "url": "https://arxiv.org/abs/2503.06669",
+      "kind": "원 논문",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "agibot-code",
+      "title": "OpenDriveLab/AgiBot-World: dataset release and code",
+      "url": "https://github.com/OpenDriveLab/AgiBot-World",
+      "kind": "공식 저장소",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "lerobot",
+      "title": "LeRobot v0.7.0: From Terabytes to Prompting Robots (2026-11-05)",
+      "url": "https://huggingface.co/blog/lerobot/lerobot-release-v070",
+      "kind": "운영팀 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "synthetic",
+      "title": "NVIDIA GR00T N1 announcement: synthetic trajectories",
+      "url": "https://nvidianews.nvidia.com/_gallery/download_pdf/67d9c5383d6332d0d0bc9af4/",
+      "kind": "기업 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "cosmos",
+      "title": "Cosmos Predict 2.5 & Transfer 2.5 (2025-10-28)",
+      "url": "https://huggingface.co/blog/nvidia/cosmos-predict-and-transfer2-5",
+      "kind": "개발사 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "bmw",
+      "title": "BMW: first humanoid deployment in production in Germany, 2026-02-27",
+      "url": "https://www.press.bmwgroup.com/global/article/attachment/T0455864EN/644966",
+      "kind": "도입 기업 운영 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "figure",
+      "title": "Figure: F.02 Contributed to the Production of 30,000 Cars at BMW",
+      "url": "https://www.figure.ai/news/production-at-bmw",
+      "kind": "공급사 운영 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "digit",
+      "title": "GXO and Agility Robotics Expand Partnership",
+      "url": "https://www.agilityrobotics.com/content/gxo-and-agility-robotics-expand-partnership-to-accelerate-deployment-of-humanoids-in-u-s-operations",
+      "kind": "기업 운영 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "vulcan",
+      "title": "Amazon: Introducing Vulcan, first robot with a sense of touch",
+      "url": "https://www.aboutamazon.eu/news/company-news/introducing-vulcan-amazons-first-robot-with-a-sense-of-touch",
+      "kind": "도입 기업 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "vulcan-tech",
+      "title": "Amazon Science: How Vulcan uses touch to plan and execute motions",
+      "url": "https://www.amazon.science/blog/how-amazons-vulcan-robots-use-touch-to-plan-and-execute-motions",
+      "kind": "개발사 기술 설명",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "aws",
+      "title": "AWS / Telexistence: DreamZero experiment for convenience-store tasks",
+      "url": "https://aws.amazon.com/blogs/physical-ai/bringing-a-frontier-world-model-to-the-convenience-store-inside-telexistences-dreamzero-experiment-on-aws/",
+      "kind": "기업 PoC 보고",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "gemini",
+      "title": "Gemini Robotics 2.5 (2026-11-10)",
+      "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/",
+      "kind": "개발사 연구·PoC 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kistep",
+      "title": "KISTEP: 휴머노이드 로봇 R&D 투자전략: 개방형 생태계로의 확장",
+      "url": "https://www.kistep.re.kr/board.es?act=view&bid=0031&list_no=94918&mid=a10306090000",
+      "kind": "정책 연구",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kr-nov",
+      "title": "정부업무평가포털: 과기정통부 국정성과, 2026-11-04 데이터 생산기지",
+      "url": "https://www.evaluation.go.kr/web/otcmList.do?mao_cd=1721000",
+      "kind": "정부 공개 기록",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kr-ks",
+      "title": "국가기술표준원: 로봇 조작 학습 데이터셋 KS 제정예고 (2026-11-27)",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172462/view",
+      "kind": "정부 발표",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "kr-dec",
+      "title": "산업통상부: 상생형 데이터 팩토리 및 로봇 데이터 전략 (2026-12-03)",
+      "url": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/172489/view",
+      "kind": "정부 발표·향후 계획",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "iso1",
+      "title": "ISO 10218-1:2025 — Industrial robots",
+      "url": "https://www.iso.org/standard/73933.html",
+      "kind": "표준 발행기관 공개 메타데이터",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "iso2",
+      "title": "ISO 10218-2:2025 — Industrial robot applications and robot cells",
+      "url": "https://www.iso.org/standard/73934.html",
+      "kind": "표준 발행기관 공개 메타데이터",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "iso-mobile",
+      "title": "ISO/CD 25785-1 — Dynamically stable industrial mobile robots",
+      "url": "https://www.iso.org/fr/standard/91469.html",
+      "kind": "표준 개발 상태",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "iso-service",
+      "title": "ISO 13482 revision — Service robots, under publication",
+      "url": "https://www.iso.org/standard/83498.html",
+      "kind": "표준 개발 상태",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "gr00t2-paper",
+      "title": "GR00T 2 official whitepaper: adaptation protocol and runtime",
+      "url": "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf",
+      "kind": "공식 기술 보고서",
+      "checked": "2026-12-10"
+    }
+  ],
+  "review_notes": [
+    {
+      "topic": "단일한 진화 사다리",
+      "handling": "BC·RL·VLA·월드 모델·에이전트를 서로 다른 층으로 구분. 월드 모델 계열의 2018년 연구도 연표에 반영."
+    },
+    {
+      "topic": "ACT·chunking·diffusion을 배타적으로 비교",
+      "handling": "시간 묶음과 행동 분포의 축을 분리. 같은 정책에서 함께 사용할 수 있음."
+    },
+    {
+      "topic": "46.9% 개선",
+      "handling": "원 논문의 과제별 상대 개선 평균임을 명시. 성공률 %p와 구분."
+    },
+    {
+      "topic": "GR00T 2의 95%",
+      "handling": "50개 작업의 선정 조건, 시연과 후학습, 시스템 복구 결과를 분리."
+    },
+    {
+      "topic": "7 Hz·50 Hz·124 ms",
+      "handling": "행동 예측·행동 시퀀스·계획 갱신·로컬 실행 주기를 구분."
+    },
+    {
+      "topic": "Cosmos 2.5의 공개 시점",
+      "handling": "2025년 공식 발표를 반영. 2026년 최초 공개로 단정하지 않음."
+    },
+    {
+      "topic": "Telexistence 상용 운영과 DreamZero",
+      "handling": "기존 설치 기반을 새 모델의 대규모 현장 배포 증거로 사용하지 않음."
+    },
+    {
+      "topic": "국내 데이터 6만 시간",
+      "handling": "12월 3일 발표에 따른 2030년까지의 생산 목표로 표기. 현재 확보량과 구분."
+    },
+    {
+      "topic": "시장 실적·연구 점수·미래 전망",
+      "handling": "2025년 실적·IFR 전망·저자 실험·기업 운영·글쓴이 분석을 별도 표시."
+    }
+  ],
+  "thumbnail": {
+    "file": "thumbnail.jpg",
+    "source": "https://ifr.org/downloads/press/01_2015/Neura_Robotics_4NE1_AutomotiveAssembly2_1600x900_72dpi.jpg",
+    "source_page": "https://ifr.org/ifr-press-releases/news-detail/",
+    "credit": "© Neura Robotics / IFR Press Room, Automotive Assembly",
+    "purpose": "Posts listing thumbnail; contextual press image, not evidence for BMW/GXO case studies"
+  },
+  "market_data": [
+    {
+      "year": 2025,
+      "units": 603307,
+      "status": "actual"
+    },
+    {
+      "year": 2026,
+      "units": 655000,
+      "status": "IFR forecast"
+    },
+    {
+      "year": 2029,
+      "units": 806000,
+      "status": "IFR forecast"
+    }
+  ],
+  "forecast_note": "2027–2031 scenarios in the article are the author’s conditional synthesis, not confirmed release or deployment schedules."
+}

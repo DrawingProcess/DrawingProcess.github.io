@@ -1,0 +1,18 @@
+/* Small, article-local additions to the existing research-note design. */
+.equation { background: #f5f6f9; color: #252525; border-left: 2px solid #bac7d5; padding: 1rem; white-space: pre; overflow-x: auto; font-size: .94rem; line-height: 1.8; }
+.equation:focus-visible { outline: 2px solid #2068a8; outline-offset: 3px; }
+.process { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.process > div, .architecture > li { border: 1px solid #dce1e8; padding: 1rem; }
+.process h3, .architecture h3 { font-size: 1.15rem; margin-top: 0; }
+.process p, .architecture p { margin-bottom: 0; }
+.architecture { padding-left: 1.5rem; }
+.architecture > li { margin: .75rem 0; }
+.market-chart { margin: 1.5rem 0; }
+.market-chart ul { padding: 0; list-style: none; margin: 1rem 0; }
+.market-chart li { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 3.5rem; gap: .75rem; align-items: center; margin: .8rem 0; }
+.bar-track { background: #edf0f4; height: 1.25rem; }
+.bar { display: block; height: 100%; background: #537b9a; }
+.bar.forecast { background: repeating-linear-gradient(135deg, #889dad, #889dad 4px, #dce4eb 4px, #dce4eb 7px); }
+.bibliography { overflow-wrap: anywhere; }
+.bibliography li { margin-bottom: .65rem; }
+@media (max-width: 575px) { .process { grid-template-columns: 1fr; } .equation { font-size: .82rem; padding: .75rem; } .market-chart li { grid-template-columns: 5.3rem minmax(0, 1fr) 3.1rem; gap: .4rem; } }
