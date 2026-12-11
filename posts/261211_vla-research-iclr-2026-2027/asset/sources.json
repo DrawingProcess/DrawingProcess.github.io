@@ -1,0 +1,102 @@
+{
+  "publication_date": "2026-12-11",
+  "checked_on": "2026-12-11",
+  "language": "ko",
+  "sources": [
+    {
+      "id": "reuss25",
+      "title": "Moritz Reuss, State of VLA Research at ICLR 2026 (2025-10)",
+      "url": "https://mbreuss.github.io/blog_post_iclr_26_vla.html"
+    },
+    {
+      "id": "reuss26",
+      "title": "Moritz Reuss, State of Robot VLA/WAM Research at ICLR 2027 (2026-12)",
+      "url": "https://research.nvidia.com/labs/srl/projects/vla-iclr-2027/"
+    },
+    {
+      "id": "fast",
+      "title": "FAST (2025)",
+      "url": "https://arxiv.org/abs/2501.09747"
+    },
+    {
+      "id": "faster",
+      "title": "FASTer (2025), v2",
+      "url": "https://arxiv.org/abs/2512.04952v2"
+    },
+    {
+      "id": "insulation",
+      "title": "Knowledge Insulating VLA Models (2025), §5–6",
+      "url": "https://arxiv.org/html/2505.23705v1"
+    },
+    {
+      "id": "fastwam",
+      "title": "Fast-WAM (2026), §3–4, Tables 1–2",
+      "url": "https://arxiv.org/html/2603.16666v2"
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace Models (2026), §3–4",
+      "url": "https://arxiv.org/html/2609.20820v3"
+    },
+    {
+      "id": "datamil",
+      "title": "DataMIL (2025/2026), v2",
+      "url": "https://arxiv.org/abs/2505.09603v2"
+    },
+    {
+      "id": "amp",
+      "title": "On Agentic Manipulation Policies (2026), v4",
+      "url": "https://arxiv.org/html/2611.09892v4"
+    },
+    {
+      "id": "robolab",
+      "title": "RoboLab (2026), v4",
+      "url": "https://arxiv.org/abs/2604.09860v4"
+    },
+    {
+      "id": "dojo",
+      "title": "RoboDojo (2026), v3",
+      "url": "https://arxiv.org/abs/2607.04434v3"
+    },
+    {
+      "id": "libero",
+      "title": "LIBERO (2023)",
+      "url": "https://arxiv.org/abs/2306.03310"
+    },
+    {
+      "id": "calvin",
+      "title": "CALVIN (2021)",
+      "url": "https://arxiv.org/abs/2112.03227"
+    },
+    {
+      "id": "arena",
+      "title": "RoboArena (2025)",
+      "url": "https://arxiv.org/abs/2506.18123"
+    },
+    {
+      "id": "gen1",
+      "title": "Generalist GEN-1 (2026-04), company technical post",
+      "url": "https://generalistai.com/blog/gen-1"
+    },
+    {
+      "id": "gen15",
+      "title": "Generalist GEN-1.5 (2026-08), company technical post",
+      "url": "https://generalistai.com/blog/gen-1.5"
+    }
+  ],
+  "verification": {
+    "primary_posts": "Both full HTML pages read; NVIDIA page retrieved successfully over HTTPS after web reader failure.",
+    "counts": "Attributed author census; not independently reproduced.",
+    "experiments": "Author-reported primary paper results; no independent replication.",
+    "leaderboards": "No live rank claims; protocol-sensitive historical figures not combined into a ranking."
+  },
+  "thumbnail": {
+    "file": "thumbnail.jpg",
+    "source": "https://research.nvidia.com/labs/srl/projects/vla-iclr-2027/images/VLA_2027_Blog_Header_v2.jpg",
+    "credit": "Moritz Reuss / NVIDIA Seattle Robotics Lab; component diagrams retain original authorship.",
+    "width": 1600,
+    "height": 900,
+    "processing": "Original official header image, unmodified.",
+    "placement": "Root posts.html card only"
+  }
+}

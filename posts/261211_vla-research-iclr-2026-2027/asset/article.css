@@ -1,0 +1,6 @@
+.equation { background:#f5f6f9; padding:1rem; border-left:2px solid #bcc7d4; overflow-x:auto; white-space:pre; font-size:.95rem; line-height:1.8; }
+.equation:focus-visible { outline:2px solid #2068a8; outline-offset:3px; }
+.research-note h1 { overflow-wrap:anywhere; }
+.source-links { font-size:.9em; }
+@media(max-width:575px) { .equation { font-size:.85rem; padding:.75rem; } }
+.research-note .note-contents a { display:inline-block; max-width:100%; vertical-align:top; }
