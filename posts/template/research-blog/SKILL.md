@@ -35,6 +35,12 @@ Replace all bracketed fields and both visible and machine-readable dates.
 
 Avoid an AI-slop appearance: write concrete, source-grounded explanations rather than generic praise, inflated claims, repeated conclusions, or formulaic introductions. Use natural prose in the requested language. Let headings describe the actual question or mechanism; vary the structure when the material calls for it instead of filling an identical checklist for every topic. Explain equations with symbols, assumptions, and a worked example where useful. Separate source content from added interpretation, and state source gaps rather than inventing missing details. Do not invent personal experiences or use excessive bold text, decorative emoji, or promotional language.
 
+Lead with the subject and develop a continuous explanation: problem, mechanism, evidence, and implications. Titles, introductions, and headings should tell readers about the research, not about the act of reading, comparing, checking, or writing the article. Avoid opening sections such as “aligning the dates of the sources,” source-comparison bookkeeping, and repeated “this article checked / does not claim” statements. Retain a historical timeline only when the sequence itself explains a technical change.
+
+Keep routine source dates, retrieval cutoffs, version notes, counting methods, and verification process in concise endnotes or a collapsed source note. Keep a qualification beside the result when it changes its meaning: evaluation split, trial count, timing denominator, human intervention, recovery rules, or a material source gap. Do not remove these conditions merely to shorten the prose. Distinguish proposed experiments with a short label rather than repeatedly explaining that they are the writer's additions.
+
+Before publishing, read the main text straight through without its reference notes. Remove or relocate paragraphs that only narrate the writing process, repeat a caveat, or interrupt the conceptual progression. Keep citations close to factual claims, but use short, recognizable link labels in the body and full bibliographic detail at the end.
+
 For a lecture series, create one Posts entry linking to an overview and one internal page per lecture. Preserve the lecture order, provide overview/previous/next navigation, cite the matching transcript and handout, and identify duplicate or incomplete transcripts explicitly. Adapt the research-comparison structure to the course rather than forcing paper metrics onto lecture notes.
 
 ## Posts card thumbnails

@@ -4,3 +4,7 @@
 .source-links { font-size:.9em; }
 @media(max-width:575px) { .equation { font-size:.85rem; padding:.75rem; } }
 .research-note .note-contents a { display:inline-block; max-width:100%; vertical-align:top; }
+
+.research-note details { margin:1rem 0; }
+.research-note summary { cursor:pointer; }
+.research-note summary:focus-visible { outline:2px solid #2068a8; outline-offset:3px; }
