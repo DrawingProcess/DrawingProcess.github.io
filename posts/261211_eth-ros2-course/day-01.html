@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="센서 메시지가 도착하는 것과 올바른 시점의 데이터를 처리하는 것은 다르다. 통신 그래프·workspace·bag·동기화를 한 흐름으로 연결한다.">
+    <title>ROS 2 Day 1: 노드·토픽·시간이 맞아야 데이터가 흐른다 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link href="asset/course.css" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="next" href="day-02.html">다음 →</a></nav><header><p class="text-muted"><time datetime="2026-12-11">2026년 12월 11일</time> · ROS 2 Course Notes</p><h1>ROS 2 Day 1: 노드·토픽·시간이 맞아야 데이터가 흐른다</h1><p class="lead">센서 메시지가 도착하는 것과 올바른 시점의 데이터를 처리하는 것은 다르다. 통신 그래프·workspace·bag·동기화를 한 흐름으로 연결한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#graph">노드는 기능, 토픽은 데이터 계약</a></li><li><a href="#inspect">실행보다 먼저 관측 가능한 그래프 만들기</a></li><li><a href="#build">source·build·install을 분리하는 workspace</a></li><li><a href="#time">bag 재생 시간과 센서 측정 시각</a></li><li><a href="#exercise">실습 1: 클리핑·timestamp·동기화를 따로 검사</a></li><li><a href="#sources">참고자료</a></li></ul></nav><section id="graph" aria-labelledby="graph-title"><h2 id="graph-title">노드는 기능, 토픽은 데이터 계약</h2><p>카메라 driver, 위치 추정, planner, controller를 하나의 거대한 프로그램에 넣으면 어느 단계가 멈췄는지 찾기 어렵다. ROS 2는 기능을 node로 나누고 message type을 정한 topic으로 연결한다. 한 프로세스에 여러 node를 둘 수도 있으므로 node와 실행 파일을 항상 같은 것으로 보지는 않는다. 토픽은 일대일 통신에 제한되지 않으며 여러 publisher와 subscriber가 참여할 수 있다.</p><p>기본적인 DDS 기반 ROS 2에서는 ROS 1의 roscore를 먼저 실행하지 않는다. discovery로 endpoint를 찾고 type·QoS가 호환되어야 데이터가 흐른다. ROS_DOMAIN_ID를 나누면 일반적인 실습 환경의 discovery 영역을 구분할 수 있지만, 그것만으로 접근 제어나 보안 격리가 완성되는 것은 아니다. 모든 터미널의 환경값이 일치하는지 먼저 확인한다.</p></section>
+<section id="inspect" aria-labelledby="inspect-title"><h2 id="inspect-title">실행보다 먼저 관측 가능한 그래프 만들기</h2><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code># 강의의 Jazzy 컨테이너 안, 터미널 A
+source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
+ros2 run demo_nodes_cpp talker
+
+# 같은 환경의 터미널 B
+source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=42
+ros2 run demo_nodes_cpp listener
+
+# 별도 터미널에서 관측
+ros2 node list
+ros2 topic list -t
+ros2 topic info -v /chatter
+ros2 topic echo /chatter
+ros2 topic hz /chatter</code></pre><p>node list는 그래프에 보이는 존재, topic info는 endpoint와 QoS, echo는 실제 수신한 내용, hz는 관측된 도착 주기를 보여 준다. CLI의 hz는 센서 자체의 샘플링 정확도를 보증하지 않는다. 네트워크·subscriber 처리량·관측 도구의 부하도 포함되기 때문이다. 타입 이름은 ROS 2의 <code>std_msgs/msg/String</code>처럼 package와 interface 종류까지 적는다.</p></section>
+<section id="build" aria-labelledby="build-title"><h2 id="build-title">source·build·install을 분리하는 workspace</h2><p>src에는 수정할 소스가, build에는 빌드 중간 결과가, install에는 실행·검색에 쓰는 산출물이 들어간다. ament_cmake는 각 패키지의 빌드 규칙과 의존성을 정의하고 colcon은 여러 패키지를 순서에 맞게 빌드한다. CMakeLists.txt는 컴파일·링크·설치를, package.xml은 패키지 의존성과 메타데이터를 맡는다.</p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code># 강의 컨테이너 안의 예시 workspace
+mkdir -p /workspaces/ros_course/ros_notes_ws/src
+cd /workspaces/ros_course/ros_notes_ws/src
+ros2 pkg create ros_notes --build-type ament_cmake --dependencies rclcpp std_msgs
+cd ..
+colcon build --packages-up-to ros_notes
+source install/setup.bash</code></pre><p>새 터미널에서는 Jazzy underlay와 자신의 install/setup.bash overlay를 다시 불러온다. 파일이 소스 폴더에 있다고 설치된 share 경로에도 자동으로 존재하는 것은 아니다. launch·config·interface를 추가했다면 해당 install 규칙도 필요하다. 서로 다른 workspace의 오래된 overlay가 섞이면 수정한 실행 파일 대신 다른 것이 선택될 수 있다.</p></section>
+<section id="time" aria-labelledby="time-title"><h2 id="time-title">bag 재생 시간과 센서 측정 시각</h2><p>header.stamp는 보통 그 관측이 의미하는 시각이고, 메시지가 callback에 도착한 시각과 다르다. 실제 driver는 가능한 한 측정 시각을 보존해야 한다. 이미 timestamp가 없는 측정에 수신 시각을 붙이는 것은 원래의 측정 시간을 복원하는 일이 아니다.</p><p>실습 1은 timestamp 없는 laser 값을 Header가 있는 사용자 메시지로 옮기고, bag이 발행하는 /clock과 node의 use_sim_time을 연결한다. 시뮬레이션 시간은 정지·가속·뒤로 이동할 수 있으므로 wall time과 섞으면 TF 조회와 동기화가 깨진다. bag 재생은 기록 입력을 다시 제공하지만, 새 controller가 달라진 행동을 하면 그 행동의 새 센서 결과까지 만들어 주지는 않는다. 닫힌 루프 물리 검증을 대신할 수 없는 이유다. <span class="source-links"><a href="https://design.ros2.org/articles/clock_and_time.html">ROS Clock and Time 설계</a></span></p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code>ros2 bag info testbag
+ros2 bag play testbag --clock
+# 시간 동기화가 필요한 자기 node는 use_sim_time:=true로 실행
+# 사용 환경의 옵션은 ros2 bag play --help에서 확인</code></pre></section>
+<section id="exercise" aria-labelledby="exercise-title"><h2 id="exercise-title">실습 1: 클리핑·timestamp·동기화를 따로 검사</h2><p>data_curator의 첫 기능은 laser 값을 3m에서 clipping해 모든 메시지를 재발행하는 것이다. 그 다음 Float32Enhanced에 <code>std_msgs/Header header</code>와 <code>float32 data</code>를 두고 laser_frame을 지정한다. 마지막 단계는 laser와 pressure의 approximate time synchronization으로 동시점에 가까운 쌍을 묶는 것이다. 과제의 queue 크기 하한은 50이며, queue가 길다고 허용 시간 오차가 저절로 작아지지는 않는다. 출력 /product는 laser 재발행 메시지의 timestamp를 유지하고 frame_id를 product_frame으로 설정한다.</p><div class="note-table" tabindex="0" role="region" aria-labelledby="sensor-checks"><table class="table table-sm"><caption id="sensor-checks">실습의 각 단계에서 확인할 속성</caption><thead><tr><th scope="col">단계</th><th scope="col">관측할 것</th><th scope="col">실패 예</th></tr></thead><tbody><tr><th scope="row">클리핑</th><td>입력·출력 개수와 값 범위</td><td>큰 값만 버려 메시지 수가 달라짐</td></tr><tr><th scope="row">재발행</th><td>stamp·frame_id·사용 clock</td><td>wall time을 붙여 bag 시간과 불일치</td></tr><tr><th scope="row">동기화</th><td>두 header 시각 차이·누락 수</td><td>타입과 QoS는 맞지만 시각이 다른 clock</td></tr><tr><th scope="row">곱 계산</th><td>정의한 쌍·출력 timestamp</td><td>근접 시각의 곱을 물리적 센서 융합으로 과해석</td></tr></tbody></table></div><p>보충 예로 20Hz 센서와 10Hz 센서는 각각 약 50ms와 100ms 간격이다. 모든 샘플을 정확히 일대일 대응시키기는 어렵다. 관측을 버릴지, 가까운 시각을 고를지, 보간할지는 신호의 의미와 오차 허용치에 따라 결정한다. 센서 거리와 압력의 곱은 통신 실습용 연산이며 별도의 물리 모델 없이는 유효한 물리량을 뜻하지 않는다.</p></section>
+<section id="sources" aria-labelledby="sources-title"><h2 id="sources-title">참고자료</h2><p>ROScourse_Day1.pdf pp.11–18, 25–36; ExerciseSession1_2026.pdf pp.1–4; Docker Setup.pdf pp.5–6.</p><p><span class="source-links"><a href="https://rsl.ethz.ch/education-students/lectures/ros.html">ETH Programming for Robotics — ROS</a> · <a href="https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip">ETH 2026 강의 자료 ZIP</a></span></p><p>강의 자료의 개념과 제공 코드에 근거한 학습 노트다. 보충 예·계산은 별도 설명이며 과제 전체 해답이나 실제 로봇 실행 결과가 아니다. 명령 예시는 강의의 Jazzy Linux 컨테이너 환경을 기준으로 한다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="next" href="day-02.html">다음 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

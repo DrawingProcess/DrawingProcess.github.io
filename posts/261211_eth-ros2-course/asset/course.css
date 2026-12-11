@@ -1,0 +1,10 @@
+.equation { background:#f5f6f9; padding:1rem; border-left:2px solid #bcc7d4; overflow-x:auto; white-space:pre; font-size:.95rem; line-height:1.8; }
+.equation:focus-visible,.research-note summary:focus-visible { outline:2px solid #2068a8; outline-offset:3px; }
+.research-note h1 { overflow-wrap:anywhere; }
+.research-note .note-contents a { display:inline-block; max-width:100%; vertical-align:top; }
+.research-note .note-table th > a { display:block; }
+.lecture-navigation { margin:1rem 0 1.5rem; line-height:2; }
+.source-links { font-size:.9em; }
+.research-note details { margin:1rem 0; }
+.research-note summary { cursor:pointer; }
+@media(max-width:575px) { .equation {font-size:.85rem;padding:.75rem;} }

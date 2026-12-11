@@ -1,0 +1,170 @@
+{
+  "retrieved": "2026-12-11",
+  "article_language": "ko",
+  "publication_date": "2026-12-11",
+  "repository_snapshot": {
+    "sha": "09227cf4ec76287a2a3858645b532418b799cdf1",
+    "commit_date_utc": "2026-12-10",
+    "pyproject_version": "0.7.2",
+    "docs_stable_label": "v0.7.1",
+    "note": "Package source version is not a claim of PyPI release."
+  },
+  "sources": [
+    {
+      "url": "https://github.com/huggingface/lerobot",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/LICENSE",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/pyproject.toml",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/src/lerobot/policies/diffusion/modeling_diffusion.py",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/commit/09227cf4ec76287a2a3858645b532418b799cdf1",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://github.com/huggingface/lerobot/tree/09227cf4ec76287a2a3858645b532418b799cdf1",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/act",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/cheat-sheet",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/hope_jr",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/il_robots",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/index",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/inference",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/installation",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/integrate_hardware",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/introduction_processors",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/koch",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/lekiwi",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/lerobot-dataset-v3",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/libero",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/main/en/remote_inference",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/openarm",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/pi0",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/rtc",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/smolvla",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/so100",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/so101",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    },
+    {
+      "url": "https://huggingface.co/docs/lerobot/unitree_g1",
+      "type": "official documentation or repository",
+      "accessed": "2026-12-11"
+    }
+  ],
+  "thumbnail": {
+    "local": "asset/thumbnail.png",
+    "source": "https://raw.githubusercontent.com/huggingface/lerobot/09227cf4ec76287a2a3858645b532418b799cdf1/media/readme/lerobot-logo-thumbnail.png",
+    "source_dimensions": [
+      3794,
+      1234
+    ],
+    "dimensions": [
+      1600,
+      900
+    ],
+    "attribution": "Hugging Face / LeRobot official repository README artwork",
+    "license_context": "Repository Apache-2.0; logo and project marks remain attributable to their owners. No separate image license asserted.",
+    "modification": "Proportionally resized and centered on a white 16:9 canvas; artwork not cropped or redrawn."
+  },
+  "validation_scope": "Static HTML, internal fragments and local resource paths; no package install, training or hardware trials."
+}

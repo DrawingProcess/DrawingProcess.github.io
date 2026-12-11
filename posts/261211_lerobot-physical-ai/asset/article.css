@@ -1,0 +1,10 @@
+.research-note { word-break: keep-all; overflow-wrap: anywhere; }
+.research-note section { margin-top: 2.6rem; }
+.research-note p { line-height: 1.85; }
+.research-note pre { padding: 1rem 1.15rem; border: 1px solid #ddd; border-radius: 5px; background: #f7f8fa; overflow-x: auto; font-size: .86rem; line-height: 1.6; white-space: pre; word-break: normal; overflow-wrap: normal; }
+.research-note .note-table { overflow-x: auto; margin: 1.2rem 0; }
+.research-note table { min-width: 650px; }
+.research-note th, .research-note td { vertical-align: top; line-height: 1.65; }
+.research-note summary { cursor: pointer; margin-bottom: .8rem; }
+.research-note :focus-visible { outline: 3px solid #386b9e; outline-offset: 3px; }
+@media (max-width: 600px) { .research-note h1 { font-size: 2rem; } .research-note pre { font-size: .78rem; } }

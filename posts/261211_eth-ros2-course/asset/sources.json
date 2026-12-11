@@ -1,0 +1,130 @@
+{
+  "publication_date": "2026-12-11",
+  "checked_on": "2026-12-11",
+  "course_url": "https://rsl.ethz.ch/education-students/lectures/ros.html",
+  "official_archive_url": "https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip",
+  "local_archive": "ROS_COURSE_material_2026.zip",
+  "archive_sha256": "82e0936283c66cd68573526a822504aed501a758d10769a824045dbb305a405a",
+  "pdfs": [
+    {
+      "file": "Docker Setup.pdf",
+      "pages": 6,
+      "sha256": "72c53743ba007bf7bfd7f3165256ed0ba60457519279e154d3d06c57c6f406c8"
+    },
+    {
+      "file": "Exercise3-2.pdf",
+      "pages": 4,
+      "sha256": "a3e8a359047476ac2f6707f4edc3fd79cb83dbd47b5cf29ac54ad9597f6e71f3"
+    },
+    {
+      "file": "ExerciseSession1_2026.pdf",
+      "pages": 5,
+      "sha256": "0dc5c5370e41d3047b060e775435f567f01ca8bd4238cf7eb41bb09ee6c64ff3"
+    },
+    {
+      "file": "ExerciseSession2.pdf",
+      "pages": 4,
+      "sha256": "82e8a2153232f46447646128ed73d6a7683b338547f6e75f0ef1692629594c8c"
+    },
+    {
+      "file": "ROS Course Day2_26.pdf",
+      "pages": 28,
+      "sha256": "431d797f42ed5793e86ae9c6a7c0d52b5ccd8feea5f4c55a667d4f38ce835c46"
+    },
+    {
+      "file": "ROS2_migration.pdf",
+      "pages": 28,
+      "sha256": "c9ec2860c064052b3068d1eff5dc75845481d83a228e7cd1348e74c41efe7f7f"
+    },
+    {
+      "file": "ROS_Course_Day3.pdf",
+      "pages": 27,
+      "sha256": "7de18425ba7ef5f379f9c7165588b2d3fb5ff40c91760e8bbec5f112d97b7989"
+    },
+    {
+      "file": "ROScourse_Day1.pdf",
+      "pages": 43,
+      "sha256": "a122e2dcf529bbba90e4ab937c090605648a082ce3fe44bddff5fa72ec3ffa8d"
+    }
+  ],
+  "notes": [
+    {
+      "file": "day-01.html",
+      "title": "ROS 2 Day 1: 노드·토픽·시간이 맞아야 데이터가 흐른다",
+      "basis": "ROScourse_Day1.pdf pp.11–18, 25–36; ExerciseSession1_2026.pdf pp.1–4; Docker Setup.pdf pp.5–6."
+    },
+    {
+      "file": "day-02.html",
+      "title": "ROS 2 Day 2: 로봇 모델·좌표계·Gazebo를 연결하기",
+      "basis": "ROS Course Day2_26.pdf pp.8–27; ExerciseSession2.pdf pp.1–3; exercise2의 smb_description·smb_gazebo launch/bridge 설정."
+    },
+    {
+      "file": "day-03.html",
+      "title": "ROS 2 Day 3: 요청·피드백·취소가 있는 작업 실행",
+      "basis": "ROS_Course_Day3.pdf pp.7–26; Exercise3-2.pdf pp.1–4; exercise3의 PlanPath.action·rrt_planner.h·planning_action_server.cpp."
+    },
+    {
+      "file": "migration.html",
+      "title": "ROS 1에서 ROS 2로: API보다 통신·실행 의미가 달라진다",
+      "basis": "ROS2_migration.pdf pp.3–23, 24–27; ROS 2 Jazzy 공식 documentation source; upstream ros1_bridge README/CMakeLists."
+    }
+  ],
+  "references": [
+    {
+      "id": "course",
+      "title": "ETH Programming for Robotics — ROS",
+      "url": "https://rsl.ethz.ch/education-students/lectures/ros.html"
+    },
+    {
+      "id": "zip",
+      "title": "ETH 2026 강의 자료 ZIP",
+      "url": "https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip"
+    },
+    {
+      "id": "qos",
+      "title": "ROS 2 Jazzy QoS",
+      "url": "https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst"
+    },
+    {
+      "id": "groups",
+      "title": "ROS 2 callback groups",
+      "url": "https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/How-To-Guides/Using-callback-groups.rst"
+    },
+    {
+      "id": "params",
+      "title": "ROS 2 node parameters",
+      "url": "https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Concepts/Basic/About-Parameters.rst"
+    },
+    {
+      "id": "time",
+      "title": "ROS Clock and Time 설계",
+      "url": "https://design.ros2.org/articles/clock_and_time.html"
+    },
+    {
+      "id": "tf",
+      "title": "ROS 2 tf2 tutorial",
+      "url": "https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Intermediate/Tf2/Introduction-To-Tf2.rst"
+    },
+    {
+      "id": "bridge",
+      "title": "ros1_bridge 지원 조건",
+      "url": "https://github.com/ros2/ros1_bridge#supported-ros-and-ubuntu-versions"
+    },
+    {
+      "id": "bridgecode",
+      "title": "ros1_bridge interface 생성 범위",
+      "url": "https://github.com/ros2/ros1_bridge/blob/master/CMakeLists.txt"
+    }
+  ],
+  "scope": "PDF and provided source-code review; no Docker/ROS/Gazebo/hardware execution.",
+  "thumbnail": {
+    "file": "thumbnail.png",
+    "source_file": "ExerciseSession2.pdf",
+    "page": 2,
+    "figure": 2,
+    "credit": "ETH Zurich Robotic Systems Lab / ROS Course 2026, original figure authors retain rights.",
+    "processing": "Embedded original image extracted unmodified; no generated content.",
+    "width": 968,
+    "height": 734
+  }
+}

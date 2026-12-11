@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="로봇이 화면에서 움직여도 다른 노드가 그 위치를 아는 것은 아니다. URDF의 기구 구조, TF의 시간별 좌표 변환, Gazebo의 물리 상태를 연결한다.">
+    <title>ROS 2 Day 2: 로봇 모델·좌표계·Gazebo를 연결하기 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link href="asset/course.css" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-01.html">← 이전</a> · <a rel="next" href="day-03.html">다음 →</a></nav><header><p class="text-muted"><time datetime="2026-12-11">2026년 12월 11일</time> · ROS 2 Course Notes</p><h1>ROS 2 Day 2: 로봇 모델·좌표계·Gazebo를 연결하기</h1><p class="lead">로봇이 화면에서 움직여도 다른 노드가 그 위치를 아는 것은 아니다. URDF의 기구 구조, TF의 시간별 좌표 변환, Gazebo의 물리 상태를 연결한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#model">URDF와 Xacro: 형상·충돌·관성을 구분</a></li><li><a href="#tf">TF는 좌표계 관계를 시각과 함께 보관한다</a></li><li><a href="#offset">GPS 링크 위치를 BASE 위치로 바꾸기</a></li><li><a href="#sim">RViz는 관측 도구, Gazebo는 물리 세계</a></li><li><a href="#exercise">실습 2: 이동 로봇을 하나의 좌표계에 놓기</a></li><li><a href="#sources">참고자료</a></li></ul></nav><section id="model" aria-labelledby="model-title"><h2 id="model-title">URDF와 Xacro: 형상·충돌·관성을 구분</h2><p>URDF는 link와 joint로 로봇 구조를 기술한다. visual은 화면의 모양, collision은 충돌 계산용 형상, inertial은 질량·관성이다. 정교한 mesh를 visual에 쓰고 단순 형상을 collision에 쓰는 경우가 많다. 모양이 맞는다고 동역학까지 맞는 것은 아니며, 잘못된 관성·관절축·질량은 물리 시뮬레이션의 불안정으로 이어질 수 있다.</p><p>Xacro는 상수·계산식·매크로·조건문을 이용해 반복되는 XML을 생성한다. 네 바퀴를 각각 복사해 수정하는 대신 위치 prefix와 반사 부호로 공통 구조를 재사용할 수 있다. 실제로 ROS 도구에 넘기는 것은 전개된 URDF다. 스펙의 바퀴 회전축은 joint frame 기준이므로 세계 좌표의 z축과 혼동하면 안 된다.</p></section>
+<section id="tf" aria-labelledby="tf-title"><h2 id="tf-title">TF는 좌표계 관계를 시각과 함께 보관한다</h2><p>robot_state_publisher는 URDF와 /joint_states로 링크 사이 변환을 만든다. fixed joint는 /tf_static, 움직이는 joint는 /tf에 연결된다. 그러나 URDF만으로 map에서 로봇 BASE가 어디 있는지는 알 수 없다. 세계에서의 위치를 추정하거나 시뮬레이터에서 제공하는 외부 변환이 추가로 필요하다.</p><p>센서 점을 변환할 때는 그 센서의 측정 시각에 해당하는 transform을 조회한다. “최신 transform”은 메시지보다 나중 시각일 수 있다. TF tree가 연결되어 있어도 buffer에 원하는 시각이 없으면 lookup이 실패한다. TF는 localization을 직접 수행하는 알고리즘이 아니라 여러 모듈이 만든 변환을 연결하는 체계다. <span class="source-links"><a href="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Tutorials/Intermediate/Tf2/Introduction-To-Tf2.rst">ROS 2 tf2 tutorial</a></span></p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code># 실제 존재하는 frame 이름을 먼저 확인
+ros2 run tf2_tools view_frames
+ros2 run tf2_ros tf2_echo map BASE
+ros2 run tf2_ros tf2_monitor
+rviz2</code></pre></section>
+<section id="offset" aria-labelledby="offset-title"><h2 id="offset-title">GPS 링크 위치를 BASE 위치로 바꾸기</h2><p>실습 2의 /pose_gt는 gps_link의 ground-truth pose다. 안테나가 BASE 원점에서 떨어져 있으면 이를 BASE pose로 그대로 발행할 수 없다. A 좌표로 표현한 B의 pose를 ᴬTᴮ라 적을 때 다음 관계를 쓴다.</p><pre class="equation" tabindex="0" role="region" aria-label="센서 오프셋 좌표 변환"><code>ᴹTᴳ = ᴹTᴮ · ᴮTᴳ
+ᴹTᴮ = ᴹTᴳ · (ᴮTᴳ)⁻¹
+M: map, B: BASE, G: gps_link
+각 변환은 같은 시각과 좌표 규약으로 계산</code></pre><p>보충 계산: BASE에서 GPS가 앞쪽 0.2m에 있고 로봇 yaw가 90°이면, map에서 GPS는 BASE보다 y 방향으로 0.2m 앞선다. GPS 위치가 (2,3)이면 BASE는 (2,2.8)이다. map의 x에서 0.2를 빼는 방식은 로봇이 회전했을 때 틀린다. 실제 구현은 회전과 이동을 포함한 변환의 역행렬로 처리한다.</p></section>
+<section id="sim" aria-labelledby="sim-title"><h2 id="sim-title">RViz는 관측 도구, Gazebo는 물리 세계</h2><p>RViz는 topic·TF·robot model을 시각화한다. 물체의 중력과 충돌을 계산하는 simulator가 아니다. Gazebo는 강체·접촉·센서의 모사와 세계의 시간을 진행한다. SDF는 지면·조명·중력·물체·센서를 포함한 world를 정의한다. URDF와 SDF는 목적과 지원 요소가 달라 서로 바꿔 쓸 수 있는 동의어가 아니다.</p><p>Gazebo transport와 ROS topic도 동일하지 않다. 제공 smb_gz_bridge.yaml은 /clock·/scan·/imu·/pose_gt를 Gazebo→ROS, /cmd_vel을 ROS→Gazebo로 연결한다. 같은 이름이 보여도 type과 방향이 틀리면 데이터가 흐르지 않는다. 시뮬레이션 time source를 ROS로 넘기는 /clock bridge와 node별 use_sim_time을 함께 확인한다.</p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code># 제공 exercise2 workspace를 빌드하고 overlay를 source한 뒤
+ros2 launch smb_gazebo gazebo.launch.py
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+ros2 topic info -v /cmd_vel
+ros2 topic echo /pose_gt</code></pre></section>
+<section id="exercise" aria-labelledby="exercise-title"><h2 id="exercise-title">실습 2: 이동 로봇을 하나의 좌표계에 놓기</h2><p>과제는 SMB의 바퀴·GPS·차동 구동 plugin을 완성하고, 약 20×20m 영역을 벽과 크기가 다른 세 원기둥으로 구성한다. 벽 높이는 1.5m, 두께는 0.2m이며 정적 물체로 설정한다. 마지막에 /pose_gt와 URDF의 GPS 오프셋을 이용해 map→BASE를 발행하고, RViz fixed frame을 map으로 맞춘다.</p><p>검사는 세 층으로 나눌 수 있다. 첫째 각 바퀴의 축·회전 방향·joint 이름이 맞는가. 둘째 /cmd_vel이 Gazebo의 구동 시스템에 전달되는가. 셋째 TF tree에서 map부터 각 센서까지 같은 시각에 경로가 존재하는가. 서로 다른 broadcaster가 같은 child frame을 중복 발행하지 않는지도 확인한다. ground truth로 map→BASE를 제공하는 실습은 실제 센서 기반 localization 성능을 측정하는 실험과 다르다.</p></section>
+<section id="sources" aria-labelledby="sources-title"><h2 id="sources-title">참고자료</h2><p>ROS Course Day2_26.pdf pp.8–27; ExerciseSession2.pdf pp.1–3; exercise2의 smb_description·smb_gazebo launch/bridge 설정.</p><p><span class="source-links"><a href="https://rsl.ethz.ch/education-students/lectures/ros.html">ETH Programming for Robotics — ROS</a> · <a href="https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip">ETH 2026 강의 자료 ZIP</a></span></p><p>강의 자료의 개념과 제공 코드에 근거한 학습 노트다. 보충 예·계산은 별도 설명이며 과제 전체 해답이나 실제 로봇 실행 결과가 아니다. 명령 예시는 강의의 Jazzy Linux 컨테이너 환경을 기준으로 한다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-01.html">← 이전</a> · <a rel="next" href="day-03.html">다음 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

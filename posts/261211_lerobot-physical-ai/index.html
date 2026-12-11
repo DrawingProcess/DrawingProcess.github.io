@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LeRobot의 원격조작, 데이터셋 v3, ACT·Diffusion·VLA 학습과 실제 로봇 배포를 연결하는 구조와 재현 가능한 실험 설계.">
+<title>LeRobot: 시연 데이터에서 실제 로봇 정책까지 연결하는 Physical AI 인프라 | DrawingProcess</title>
+<link rel="icon" href="../../data/resume/DrawingProcess.png"><link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet"><link href="../../bootstrap.min.css" rel="stylesheet"><link href="../../style.css" rel="stylesheet"><link href="asset/article.css" rel="stylesheet">
+</head><body>
+<header class="site-header"><nav class="site-nav" aria-label="Primary"><a class="site-brand" href="../../index.html#home">Seongjun Choi</a><ul class="site-nav-links"><li><a href="../../index.html#home">Home</a></li><li><a href="../../index.html#publications">Publications</a></li><li><a href="../../certificates.html">Certificates</a></li><li><a href="../../posts.html" aria-current="true">Posts</a></li><li><a href="../../archive.html">Archive</a></li></ul></nav></header>
+<main class="container research-note"><article>
+<header><p class="text-muted mb-1"><time datetime="2026-12-11">2026년 12월 11일</time></p><h1>LeRobot: 시연 데이터에서 실제 로봇 정책까지 연결하는 Physical AI 인프라</h1><p class="lead">로봇에게 물체를 집어 옮기는 법을 가르치려면 모델뿐 아니라 시연을 기록하는 방법, 센서와 행동을 맞추는 규약, 같은 조건에서 정책을 실행하는 도구가 필요하다. LeRobot은 이 연결부를 공유 가능한 Python 인터페이스와 데이터 형식으로 만든다.</p></header>
+<nav class="note-contents" aria-label="글 목차"><ol><li><a href="#infrastructure">학습 인프라가 필요한 이유</a></li><li><a href="#architecture">하드웨어와 정책 사이의 구조</a></li><li><a href="#hardware">어떤 로봇으로 시작할 수 있는가</a></li><li><a href="#collection">보정·원격조작·기록·재생</a></li><li><a href="#dataset">데이터셋 v3와 시간의 의미</a></li><li><a href="#policies">ACT, Diffusion, VLA의 선택</a></li><li><a href="#setup">버전을 고정한 설치</a></li><li><a href="#example">SO-101 집기 작업의 실행 예</a></li><li><a href="#deployment">배포 지연과 행동 청크</a></li><li><a href="#evaluation">성공률을 해석하는 실험 조건</a></li><li><a href="#implications">공유 자산이 연구에 남기는 것</a></li><li><a href="#sources">출처와 버전</a></li></ol></nav>
+<section id="infrastructure" aria-labelledby="infrastructure-title"><h2 id="infrastructure-title">1. 로봇 학습의 병목은 모델 밖에도 있다</h2>
+<p>같은 집기 작업이라도 카메라 이름, 관절 순서, 그리퍼 범위, 영상 저장 방법이 다르면 다른 연구자의 시연을 바로 학습에 넣기 어렵다. 학습이 끝난 모델도 출력 벡터가 실제 모터의 어떤 목표값을 뜻하는지 알아야 움직일 수 있다. LeRobot은 하드웨어 제어, 시연 기록, 데이터 접근, 정책 학습, 실행을 하나의 흐름으로 연결한다. PyTorch를 사용하는 정책과 Hugging Face Hub의 데이터·체크포인트 공유가 이 흐름의 중심이다. <a href="https://huggingface.co/docs/lerobot/index">LeRobot 개요</a></p>
+<p>Physical AI를 물리 환경과 상호작용하며 행동하는 AI라고 보면, LeRobot의 역할은 그 전체 지능을 대신하는 범용 두뇌가 아니라 실험을 반복할 공통 기반을 제공하는 데 있다. 카메라와 관절 상태를 관측하고, 사람이 만든 행동을 교사 신호로 삼고, 학습한 정책의 출력을 다시 로봇에 보낸다. 같은 인터페이스를 쓴다는 사실과 서로 다른 로봇 사이에서 정책이 그대로 전이된다는 주장은 구분해야 한다. 동작 차원과 단위, 시점과 작업 분포는 여전히 맞춰야 한다.</p>
+<div class="note-table" role="region" aria-labelledby="comparison-caption" tabindex="0"><table class="table table-sm"><caption id="comparison-caption" class="caption-top">작업별 학습 구성 요소와 근거 범위</caption><thead><tr><th scope="col">대표 작업</th><th scope="col">LeRobot의 역할</th><th scope="col">연구상 의미</th><th scope="col">근거와 제한</th></tr></thead><tbody><tr><th scope="row">블록 집어 그릇에 넣기</th><td>리더 팔 시연, 카메라·관절 기록, ACT 학습</td><td>시연부터 실행까지 동일한 규약으로 반복</td><td>공식 실물 튜토리얼의 작업 예. 보편적인 성공률이나 최소 시연 수를 보장하지 않음</td></tr><tr><th scope="row">언어 지시를 받은 물체 조작</th><td>SmolVLA 등 사전학습 정책 미세조정</td><td>이미지·상태에 작업 조건을 추가</td><td>정책별 데이터와 하드웨어 적합성 필요. 언어 입력 지원이 미관측 작업의 성공을 뜻하지 않음</td></tr><tr><th scope="row">이동 베이스와 팔의 조작</th><td>LeKiwi 하드웨어 연결과 데이터 수집</td><td>팔과 이동 행동을 함께 다루는 실험 기반</td><td>드라이버 지원과 자율 주행·조작 성능은 별개</td></tr><tr><th scope="row">LIBERO 시뮬레이션 조작</th><td>벤치마크 환경에서 정책 평가</td><td>실물 소모 없이 반복 비교</td><td>시뮬레이션 점수만으로 실제 로봇 안전성·성공률을 판단할 수 없음</td></tr></tbody></table></div>
+</section>
+<section id="architecture" aria-labelledby="architecture-title"><h2 id="architecture-title">2. 센서, 데이터, 정책을 연결하는 계약</h2>
+<p>하드웨어 계층의 <code>Robot</code>은 연결과 해제, 관측 읽기, 행동 보내기 같은 기능을 맡는다. <code>Teleoperator</code>는 사람이 의도한 행동을 공급한다. 카메라와 모터 구현을 바꾸더라도 위쪽 기록·학습 코드가 같은 종류의 관측과 행동을 받도록 만드는 구조다. 새 로봇을 연결할 때에는 통신 코드뿐 아니라 <code>observation_features</code>와 <code>action_features</code>가 실제 값의 구조를 정확히 설명해야 한다. <a href="https://huggingface.co/docs/lerobot/integrate_hardware">하드웨어 통합</a></p>
+<p>그 사이에서 processor가 데이터의 의미를 맞춘다. 로봇 쪽 <code>RobotProcessorPipeline</code>은 개별 관측과 행동을, 정책 쪽 <code>PolicyProcessorPipeline</code>은 배치 텐서와 모델 출력을 다룬다. 키 이름 변경, 배치 차원 추가, 언어 토큰화, 장치 이동, 정규화와 역정규화를 조합한다. 체크포인트의 가중치만 복사하고 학습 당시 통계나 전처리를 누락하면, 같은 숫자도 다른 관절 목표가 될 수 있다. <a href="https://huggingface.co/docs/lerobot/introduction_processors">Processors</a></p>
+<pre><code>카메라·관절 센서 → 관측 변환 → 정책 전처리 → 정책
+실제 모터        ← 행동 변환 ← 정책 후처리 ← 행동 청크</code></pre>
+<p>이 구조는 ROS의 노드·토픽, 좌표 변환, 장치 통신과 같은 시스템 통합 문제와 접점이 있지만, LeRobot의 기본 작업 흐름 자체가 ROS를 필수로 요구하는 것은 아니다. 공식 인터페이스는 Python에서 로봇을 직접 연결한다. 기존 ROS 시스템과 붙이려면 해당 시스템의 메시지와 시간·좌표 규약을 LeRobot 관측·행동으로 바꾸는 통합 계층을 설계해야 한다. 이런 접점은 하드웨어 확장 인터페이스로부터 도출되는 설계 선택이며, 모든 ROS 로봇의 자동 호환을 뜻하지 않는다.</p>
+</section>
+<section id="hardware" aria-labelledby="hardware-title"><h2 id="hardware-title">3. 저가 팔에서 이동 로봇까지, 지원의 범위를 읽는 법</h2>
+<div class="note-table" role="region" aria-labelledby="hardware-caption" tabindex="0"><table class="table table-sm"><caption id="hardware-caption" class="caption-top">공식 문서에 안내된 대표 하드웨어. 구매 권장 순위나 동일 수준의 검증 목록이 아니다.</caption><thead><tr><th scope="col">플랫폼</th><th scope="col">구성·용도</th><th scope="col">시작 전 확인</th></tr></thead><tbody><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/so101">SO-101</a></th><td>리더·팔로어 팔을 통한 시연과 탁상 조작</td><td>모터 ID·통신 속도, 조립 방향, 양쪽 보정, 카메라 고정</td></tr><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/so100">SO-100</a></th><td>별도 하드웨어 안내가 있는 팔 플랫폼</td><td>SO-101과 부품·설정이 같다고 가정하지 말 것</td></tr><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/koch">Koch v1.1</a></th><td>Dynamixel 기반 리더·팔로어 구성</td><td>모터 종류, 전원·포트와 해당 조립 안내</td></tr><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/lekiwi">LeKiwi</a></th><td>이동 베이스와 팔; 유선 또는 로봇 탑재 컴퓨터 구성</td><td>이동 공간, 네트워크, 베이스 행동과 팔 행동의 대응</td></tr><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/openarm">OpenArm</a></th><td>팔 및 양팔 구성에 관한 공식 안내</td><td>CAN 장치, 모터와 구성별 제어 요구사항</td></tr><tr><th scope="row"><a href="https://huggingface.co/docs/lerobot/unitree_g1">Unitree G1</a>·<a href="https://huggingface.co/docs/lerobot/hope_jr">Hope Jr</a></th><td>휴머노이드 관련 통합; HopeJR 기록·재생·학습은 공식 문서상 실험 단계</td><td>전신 제어·정지 절차를 개별 문서로 확인; 탁상 팔 예제를 그대로 적용하지 않음</td></tr></tbody></table></div>
+<p>지원 목록에서 중요한 것은 이름의 수보다 연결 경로다. 예를 들어 LeKiwi의 무선 구성에서는 로봇 쪽 컴퓨터와 호스트의 역할이 나뉜다. 팔 하나의 USB 연결에서 발생하지 않던 통신 지연과 연결 종료 문제가 추가된다. 카메라도 관측 규약의 일부이므로 동일한 모델에 같은 영상 키를 제공하는 것만으로 시점 변화가 해결되지는 않는다. <a href="https://huggingface.co/docs/lerobot/lekiwi">LeKiwi 구성</a></p>
+</section>
+<section id="collection" aria-labelledby="collection-title"><h2 id="collection-title">4. 보정에서 시연 데이터까지</h2>
+<p>SO-101 설정은 모터 식별과 보정을 구분한다. 모터마다 버스에서 유일한 ID와 일치하는 통신 속도가 필요하다. 보정은 실제 자세와 기록되는 관절 값의 대응을 정한다. 리더와 팔로어가 같은 물리 자세에서 일관된 값을 갖도록 설정하고, 이후 원격조작·기록·실행에서 같은 장치 ID를 유지한다. 장치 ID는 보정 파일을 찾는 데도 쓰인다. <a href="https://huggingface.co/docs/lerobot/so101">SO-101 설정</a></p>
+<p>원격조작에서는 먼저 카메라 없이 리더 움직임과 팔로어 반응을 확인하고, 이어 카메라를 추가해 영상과 관절을 함께 관찰할 수 있다. 기록할 때는 행동만 저장하는 것이 아니라 그 행동을 선택한 당시의 관측을 같이 남긴다. 에피소드마다 작업 설명과 종료 조건을 일관되게 정해야 같은 데이터셋의 시연이 같은 문제를 가르친다. 손이 물체를 가리거나 시작 자세가 계속 바뀌는 현상은 신경망 크기로 해결하기 어렵다. <a href="https://huggingface.co/docs/lerobot/il_robots">실물 모방학습 튜토리얼</a></p>
+<p><code>lerobot-replay</code>는 저장된 행동을 다시 실행하는 도구다. 관절·행동 대응이나 기록 흐름을 점검할 때 유용하지만, 관측을 보고 새 행동을 예측하는 학습 정책의 평가와는 목적이 다르다. 물체와 로봇 초기 상태가 달라지면 저장 궤적의 재생 결과도 달라진다. 기록을 시각화하는 단계와 실제 모터로 재생하는 단계를 구분하고, 재생도 움직이는 로봇을 대상으로 하는 실행으로 취급해야 한다. <a href="https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/pyproject.toml">공식 CLI 등록</a></p>
+</section>
+<section id="dataset" aria-labelledby="dataset-title"><h2 id="dataset-title">5. LeRobotDataset v3: 영상과 행동을 같은 시간축에 놓기</h2>
+<p>v3의 핵심은 에피소드와 파일의 일대일 대응을 없앤 데 있다. 여러 에피소드를 큰 Parquet·MP4 파일에 모으고 메타데이터로 에피소드 경계와 위치를 찾는다. 관절 상태·행동·시간 같은 수치열은 Parquet에, 카메라 영상은 카메라별 MP4 샤드에, 스키마·통계·오프셋은 JSON과 Parquet 메타데이터에 담는다. 작은 파일의 수를 줄이면서도 API는 에피소드 단위 접근을 제공한다. <a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3">Dataset v3</a></p>
+<div class="note-table" role="region" aria-labelledby="schema-caption" tabindex="0"><table class="table table-sm"><caption id="schema-caption" class="caption-top">학습과 재현에 필요한 데이터 항목</caption><thead><tr><th scope="col">항목</th><th scope="col">담긴 의미</th><th scope="col">오류가 생기면</th></tr></thead><tbody><tr><th scope="row"><code>observation.state</code>·<code>action</code></th><td>스키마에 정의된 상태와 목표 행동</td><td>차원 순서나 단위 불일치가 다른 모터 명령을 만듦</td></tr><tr><th scope="row">영상·타임스탬프</th><td>해당 관측 시점의 이미지와 시간 대응</td><td>잡기 직전 관측에 잡은 뒤 행동을 잘못 붙일 수 있음</td></tr><tr><th scope="row"><code>meta/info.json</code></th><td>특징 이름·형태·자료형, FPS, 코드 버전, 경로 규칙</td><td>정책 입력 계약을 복원하기 어려움</td></tr><tr><th scope="row"><code>meta/stats.json</code></th><td>정규화에 사용하는 전역 통계</td><td>학습·배포의 수치 범위가 달라짐</td></tr><tr><th scope="row"><code>meta/episodes/</code>·작업 메타데이터</th><td>길이·작업·샤드 오프셋과 작업 설명</td><td>에피소드 경계나 언어 조건을 잘못 해석</td></tr></tbody></table></div>
+<p>예를 들어 30 Hz 데이터에서 직전 두 관측을 함께 넣고 싶다면 시간 간격은 약 1/30초다. 현재 프레임 기준 <code>[-2/30, -1/30, 0]</code>이라는 요청과 미래 행동 청크 요청은 서로 다른 축이다. 공식 API의 <code>delta_timestamps</code>는 이런 상대 시간창을 지정한다. 저장 FPS를 높였다는 사실만으로 카메라와 모터가 완벽히 동시 측정됐다고 결론 내릴 수는 없다. 비디오 디코딩, 누락 프레임, 경계 패딩도 학습 입력의 해석에 영향을 준다.</p>
+<p>실무에서는 Hub 데이터셋 이름만 적는 대신 revision, 특징 목록, 프레임률, 카메라 배치, 행동 단위와 보정 조건을 함께 남기는 편이 좋다. 학습·검증 분할도 무작위 프레임보다 에피소드 단위에서 시작해야 한다. 인접 프레임이 양쪽에 섞이면 거의 같은 장면을 검증하면서 일반화가 된 것처럼 보일 수 있기 때문이다. 이는 저장 포맷의 자동 보장 사항이 아니라 실험 설계상의 판단이다.</p>
+</section>
+<section id="policies" aria-labelledby="policies-title"><h2 id="policies-title">6. ACT, Diffusion, VLA는 어떤 문제를 다르게 푸는가</h2>
+<p>ACT는 여러 카메라의 영상과 현재 관절 상태로 미래 행동 묶음을 예측한다. 시각 backbone과 Transformer가 관측을 결합하고 디코더가 행동 청크를 출력한다. 학습 시 잠재 변수를 사용하는 구조와 추론 시의 처리도 구분된다. 공식 문서는 ACT를 처음 실험하는 정책으로 추천하지만, 적은 시연으로 성공한다는 설명을 모든 작업의 데이터 예산으로 읽어서는 안 된다. <a href="https://huggingface.co/docs/lerobot/act">ACT</a></p>
+<p>Diffusion Policy는 관측을 조건으로 행동 시퀀스의 잡음을 반복적으로 제거해 행동을 생성한다. 단일 회귀 출력으로 평균적인 행동을 고르는 것과 다른 모델링 선택이다. LeRobot 저장소에는 <code>DiffusionPolicy</code> 구현과 별도 <code>diffusion</code> 의존성이 있다. 반복 샘플링 비용, 실행할 행동 길이, 다음 관측으로 재계획하는 주기를 함께 고려해야 한다. <a href="https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/src/lerobot/policies/diffusion/modeling_diffusion.py">Diffusion 구현</a></p>
+<p>SmolVLA는 영상·센서 상태·언어 지시를 입력으로 행동 청크를 생성한다. 공식 안내는 사전학습된 <code>lerobot/smolvla_base</code>의 미세조정을 제시한다. 튜토리얼의 집기 데이터는 물체 위치 5개에서 각각 10회, 총 50개 에피소드로 변화를 반복했다. 이 수치는 해당 수집 예의 조건이지 다른 작업의 충분조건이 아니다. 카메라 이름을 정책 입력에 맞추는 rename map도 설정의 일부다. <a href="https://huggingface.co/docs/lerobot/smolvla">SmolVLA</a></p>
+<p>π₀ 계열 역시 LeRobot 정책으로 안내되지만 ACT, SmolVLA와 같은 연산 예산으로 취급할 수 없다. 모델별 의존성, 사전학습 체크포인트, 동작 표현과 입력 규약을 따라야 한다. <code>--policy.type</code>으로 새 정책 구성을 만드는 경우와 <code>--policy.path</code>로 기존 체크포인트를 미세조정하는 경우도 다르다. 언어 모델을 포함한 아키텍처를 선택했다는 사실만으로 로봇 형태와 작업이 달라도 즉시 동작하는 것은 아니다. <a href="https://huggingface.co/docs/lerobot/pi0">π₀</a> · <a href="https://huggingface.co/docs/lerobot/cheat-sheet">학습 옵션</a></p>
+<div class="note-table" role="region" aria-labelledby="policy-caption" tabindex="0"><table class="table table-sm"><caption id="policy-caption" class="caption-top">정책 선택의 비교 축. 동일 조건의 성능 순위표는 아니다.</caption><thead><tr><th scope="col">정책</th><th scope="col">핵심 출력 방식</th><th scope="col">유용한 출발점</th><th scope="col">따로 측정할 것</th></tr></thead><tbody><tr><th scope="row">ACT</th><td>Transformer의 행동 청크</td><td>한 플랫폼의 제한된 조작 작업</td><td>시연 다양성, 청크 길이, 초기 위치 변화</td></tr><tr><th scope="row">Diffusion</th><td>조건부 반복 잡음 제거</td><td>행동 시퀀스 분포 모델링 비교</td><td>샘플링 시간과 제어 주기</td></tr><tr><th scope="row">SmolVLA</th><td>언어·시각·상태 조건의 행동 청크</td><td>공개 기반 모델의 작업별 적응</td><td>지시 변화, 카메라 대응, 미세조정 분포</td></tr><tr><th scope="row">π₀ 계열</th><td>모델별 VLA 행동 생성</td><td>해당 체크포인트와 표현에 맞는 실험</td><td>메모리·지연·데이터/행동 호환성</td></tr></tbody></table></div>
+</section>
+<section id="setup" aria-labelledby="setup-title"><h2 id="setup-title">7. 설치 환경도 실험 자산이다</h2>
+<p>작동하는 환경을 재현하려면 Python, PyTorch와 가속기, 영상 디코더, 로봇 extra를 묶어 관리해야 한다. 현재 설치 안내는 Python 3.12 이상을 사용하고, 기본 설치와 데이터·학습·하드웨어용 의존성을 분리한다. TorchCodec과 FFmpeg의 호환, 운영체제별 장치 접근도 설치의 일부다. 로봇 팔을 연결하는 호스트와 GPU 학습 서버를 같은 사양으로 만들 필요는 없지만 각각의 환경 기록은 필요하다. <a href="https://huggingface.co/docs/lerobot/installation">설치 안내</a></p>
+<p>아래는 소스 커밋을 고정하는 설치 예다. Bash용 명령이며 Python 3.12 가상환경을 먼저 활성화하고 해당 플랫폼에 맞는 FFmpeg·가속기 설정을 완료한다. 표시한 SHA는 출처 주석의 스냅샷이다. 문서의 기본 버전과 개발 브랜치의 패키지 버전은 다를 수 있으므로 <code>pip install lerobot</code> 결과가 아래 환경과 같다고 가정하지 않는다.</p>
+<pre><code>git clone https://github.com/huggingface/lerobot.git
+cd lerobot
+git checkout 09227cf4ec76287a2a3858645b532418b799cdf1
+python -m pip install -e '.[core_scripts,training,feetech]'
+lerobot-info
+python -m pip freeze &gt; environment-resolved.txt</code></pre>
+<p>이 예의 extra는 SO-101 기록과 ACT 학습을 위한 선택이다. SmolVLA, Diffusion 등은 해당 정책 extra를 추가한다. <code>pip freeze</code>는 해결된 Python 패키지를 남기지만 GPU 드라이버, 시스템 라이브러리, 카메라 펌웨어까지 고정하지 않는다. 저장소의 lockfile을 활용하더라도 이런 외부 조건은 별도로 기록해야 한다. <a href="https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/pyproject.toml">의존성 정의</a></p>
+</section>
+<section id="example" aria-labelledby="example-title"><h2 id="example-title">8. SO-101로 블록을 그릇에 넣는 흐름</h2>
+<p>아래는 공식 CLI를 바탕으로 구성한 실행 예다. Linux/Bash에서 팔로어 <code>/dev/ttyACM0</code>, 리더 <code>/dev/ttyACM1</code>, top·wrist 카메라를 사용하는 조건이다. 실제 포트·영상 장치·Hub 계정에 맞게 바꿔야 한다. 전원·조립·모터 설정을 마친 뒤 리더와 팔로어를 각각 보정한다. 데이터 기록은 Hub 업로드를 포함하므로 계정 로그인과 저장 대상 설정도 먼저 한다. 여기의 에피소드·스텝 수는 동작 흐름을 위한 예시이며 성능 보장이 아니다.</p>
+<pre><code>lerobot-find-port
+lerobot-find-cameras
+lerobot-calibrate --robot.type=so101_follower \
+  --robot.port=/dev/ttyACM0 --robot.id=my_follower_arm
+lerobot-calibrate --teleop.type=so101_leader \
+  --teleop.port=/dev/ttyACM1 --teleop.id=my_leader_arm
+
+hf auth login
+export HF_USER=YOUR_HF_USERNAME
+export CAMERAS='{top: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 0, width: 640, height: 480, fps: 30}}'
+
+lerobot-teleoperate \
+  --robot.type=so101_follower --robot.port=/dev/ttyACM0 \
+  --robot.id=my_follower_arm --robot.cameras="$CAMERAS" \
+  --teleop.type=so101_leader --teleop.port=/dev/ttyACM1 \
+  --teleop.id=my_leader_arm --display_data=true</code></pre>
+<p>기록에는 같은 장치 ID와 카메라 구성을 쓴다. 아래는 <code>--dataset.no_stamp=true</code>로 자동 시각 접미사를 끄고 고유한 데이터셋 이름을 직접 지정한 예다. 이미 존재하는 데이터셋을 재사용하지 말고 새 실험 이름을 선택한다. 기본 설정의 자동 접미사를 사용하면 실제 생성된 전체 repo ID를 다음 학습에 전달해야 한다. <a href="https://huggingface.co/docs/lerobot/cheat-sheet">CLI 기록 규약</a></p>
+<pre><code>lerobot-record \
+  --robot.type=so101_follower --robot.port=/dev/ttyACM0 \
+  --robot.id=my_follower_arm --robot.cameras="$CAMERAS" \
+  --teleop.type=so101_leader --teleop.port=/dev/ttyACM1 \
+  --teleop.id=my_leader_arm \
+  --dataset.repo_id="${HF_USER}/so101_bowl_run01" \
+  --dataset.no_stamp=true --dataset.num_episodes=30 \
+  --dataset.single_task="put the red brick in a bowl" \
+  --dataset.streaming_encoding=true --display_data=true
+
+lerobot-train \
+  --dataset.repo_id="${HF_USER}/so101_bowl_run01" \
+  --policy.type=act --policy.device=cuda \
+  --policy.repo_id="${HF_USER}/act_so101_bowl_run01" \
+  --output_dir=outputs/train/act_so101_bowl_run01 \
+  --job_name=act_so101_bowl_run01 --steps=20000</code></pre>
+<p>기록 뒤에는 영상과 행동의 정렬, 실패한 시연의 처리, 위치별 데이터 수를 먼저 살핀다. 학습 손실 감소만 확인하고 로봇을 바로 실행하지 않는다. 체크포인트의 카메라 키·관절 순서·정규화 통계를 수집 조건과 맞춘 뒤 감독하에 짧은 실행을 시작한다. 아래 <code>base</code> 전략은 녹화하지 않으므로 평가 결과를 남기려면 별도 기록 전략이나 외부 측정 절차가 필요하다. <a href="https://huggingface.co/docs/lerobot/inference">배포 전략</a></p>
+<pre><code>lerobot-rollout \
+  --strategy.type=base \
+  --policy.path="${HF_USER}/act_so101_bowl_run01" \
+  --robot.type=so101_follower --robot.port=/dev/ttyACM0 \
+  --robot.id=my_follower_arm --robot.cameras="$CAMERAS" \
+  --task="put the red brick in a bowl" --duration=30</code></pre>
+</section>
+<section id="deployment" aria-labelledby="deployment-title"><h2 id="deployment-title">9. 행동 청크를 실행할 때 생기는 시간차</h2>
+<p>정책이 한 번에 여러 행동을 예측하면 모든 제어 틱에서 큰 모델을 다시 계산하지 않아도 된다. 반면 청크가 길면 새 관측에 반응하기까지의 시간이 길어질 수 있다. 추론에 0.2초가 걸리고 행동 주기가 30 Hz라면 약 6틱이 지난 뒤 예측이 도착한다. 이 수치는 지연의 영향을 설명하는 계산 예이며 LeRobot의 측정 결과가 아니다. 입력을 읽은 시점과 모터에 목표를 보낸 시점을 함께 측정해야 한다.</p>
+<p>원격 추론은 GPU 서버와 카메라·모터를 관리하는 로봇 컴퓨터를 분리하고, 남은 행동 버퍼를 실행하는 동안 다음 청크를 받는다. 버퍼가 채워지는 시점, 이미 지나간 행동을 버리는 정렬, 청크 사이 혼합이 연속성과 반응성 사이의 선택을 만든다. 공식 문서는 정책·로봇별 계약 지원과 실물 검증 상태를 구분한다. 특히 위치 유지 기능과 관측 이력 요구가 있는 정책은 별도 조건이 있으므로 모든 조합에서 동작한다고 해석하면 안 된다. <a href="https://huggingface.co/docs/lerobot/main/en/remote_inference">원격 추론</a></p>
+<p>RTC는 단순히 결과 청크의 경계를 이어 붙이는 것과 달리 남은 행동 궤적을 새 예측에 반영하는 접근이다. 정책의 RTC 지원 조건과 실행 설정이 필요하다. 비동기 실행은 지연을 숨기는 방법이지 네트워크 장애나 충돌 위험을 없애는 장치가 아니다. 제어 주기 미달, 연결 종료, 버퍼 고갈 때 로봇이 어떤 상태를 유지하는지는 드라이버와 배포 구성에서 확인해야 한다. <a href="https://huggingface.co/docs/lerobot/rtc">Real-Time Chunking</a></p>
+</section>
+<section id="evaluation" aria-labelledby="evaluation-title"><h2 id="evaluation-title">10. 성공률은 로봇·작업·개입 조건과 함께 읽는다</h2>
+<p>LIBERO 같은 시뮬레이션 벤치마크는 반복 가능한 환경에서 정책을 비교하는 경로를 제공한다. 그러나 초기 상태, 작업 묶음, 체크포인트와 평가 횟수를 맞추지 않은 점수를 서로 비교할 수는 없다. 실물에서는 카메라 시점, 조명, 테이블 마찰, 물체 위치, 초기 자세가 추가로 달라진다. 시뮬레이션 평가는 유용한 개발 단계이며 실물 실험을 대신하는 증거는 아니다. <a href="https://huggingface.co/docs/lerobot/libero">LIBERO 평가</a></p>
+<div class="note-table" role="region" aria-labelledby="eval-caption" tabindex="0"><table class="table table-sm"><caption id="eval-caption" class="caption-top">제안 실험: 동일한 SO-101 집기 작업에서 ACT와 미세조정 SmolVLA 비교</caption><thead><tr><th scope="col">설계 항목</th><th scope="col">명시할 조건</th></tr></thead><tbody><tr><th scope="row">공통 조건</th><td>같은 팔·보정·두 카메라·학습 에피소드; 데이터와 모델 revision 고정</td></tr><tr><th scope="row">평가 분할</th><td>학습 때 사용한 물체 위치와 미사용 위치를 분리; 위치별 동일한 시도 수와 사전 정의한 초기 자세</td></tr><tr><th scope="row">주 지표</th><td>예: 제한 시간 안에 블록을 그릇에 놓고 안정적으로 유지한 횟수 / 시작한 전체 시도 수</td></tr><tr><th scope="row">보조 지표</th><td>완료 시간, 집기 실패·미끄러짐·놓기 실패, 관측부터 명령까지의 지연 분포, 제어 주기 초과</td></tr><tr><th scope="row">사람 개입</th><td>개입 없는 성공과 개입 후 성공을 별도 집계; 중단·재시작·물체 재배치 규칙 명시</td></tr><tr><th scope="row">보고</th><td>위치별 성공 수와 전체 시도 수, seed·체크포인트 선택 기준, 실패 영상 및 제외 사유</td></tr></tbody></table></div>
+<p>사람이 끼어들어 실패를 복구했다면 그 시도를 순수 자율 성공으로 세지 않는다. DAgger 전략은 개입 데이터를 수집하고 개입 프레임을 표시하는 경로를 제공하지만, 개선용 수집과 최종 평가를 분리해야 한다. 계속 평가 데이터를 보고 재학습했다면 다음 평가는 새로 남겨 둔 조건에서 수행한다. <a href="https://huggingface.co/docs/lerobot/inference">사람 개입 수집</a></p>
+<p>실물 평가에는 작업 공간 제한, 접근 가능한 정지 수단, 감독자, 속도·관절 범위 제한과 물체 재설정 절차를 미리 정한다. 처음부터 긴 무인 실행을 목표로 삼기보다 작은 작업 공간에서 짧게 실행하며 중단 동작을 확인하는 편이 타당하다. 라이브러리에 정책 배포 기능이 있다는 사실은 산업용 안전 인증이나 임의 하드웨어의 안전한 운용을 보장하지 않는다. 이 글의 실행 예는 실제 하드웨어 시험 결과가 아니다.</p>
+</section>
+<section id="implications" aria-labelledby="implications-title"><h2 id="implications-title">11. 재사용 가능한 것은 가중치만이 아니다</h2>
+<p>LeRobot을 연구 인프라로 볼 때 남겨야 할 산출물은 데이터셋, 가중치, 전처리·후처리 구성, 하드웨어 설정과 평가 프로토콜의 묶음이다. 이 묶음이 있어야 다른 사람이 같은 작업을 재현하고, 실패가 모델 때문인지 센서·단위·실행 지연 때문인지 분리할 수 있다. 하드웨어가 없어도 공개 데이터 구조를 살펴보고 학습과 시뮬레이션 평가를 수행할 수 있다는 점은 참여 경로를 넓힌다. <a href="https://github.com/huggingface/lerobot">LeRobot 저장소</a></p>
+<p>공개 범위도 자산마다 다르다. LeRobot 라이브러리는 Apache-2.0이지만, Hub의 모든 모델 가중치와 데이터셋이 같은 라이선스를 따르는 것은 아니다. 다운로드할 수 있다는 사실을 무제한 재배포·상업 사용 허용으로 바꾸어 읽어서는 안 된다. 모델 카드와 데이터셋 카드에서 라이선스, 사용 조건, 출처와 개인정보 관련 제약을 각각 확인해야 한다. <a href="https://github.com/huggingface/lerobot/blob/09227cf4ec76287a2a3858645b532418b799cdf1/LICENSE">라이브러리 라이선스</a></p>
+<p>다음 실험의 질문은 “가장 큰 정책을 돌릴 수 있는가”보다 “같은 데이터와 평가 조건에서 무엇이 달라지는가”로 잡을 수 있다. 카메라 하나를 없앴을 때의 실패 유형, 위치 다양성을 늘린 데이터의 효과, 청크 길이와 지연의 관계처럼 원인을 분리하는 비교가 유용하다. 공통 도구가 절약해 주는 통합 시간을 이런 실험에 사용할 때, 공개 로봇 학습 생태계의 가치가 구체적인 근거로 쌓인다.</p>
+</section>
+<section id="sources" aria-labelledby="sources-title"><h2 id="sources-title">12. 출처와 버전</h2>
+<p>Hugging Face와 LeRobot 공식 문서·소스가 기능 설명의 근거다. 본문의 실험 설계와 시간 계산은 제안·분석이며 성능 측정 결과가 아니다. 공식 시연 영상을 새로운 성공률 수치로 환산하지 않았다.</p>
+<details><summary>자료 기준과 재현성 주석</summary><p>자료 확인일: 2026년 12월 11일. 공식 문서의 기본 안정 버전 표시는 v0.7.1이며, 설치 예는 main의 <a href="https://github.com/huggingface/lerobot/commit/09227cf4ec76287a2a3858645b532418b799cdf1">09227cf4ec76</a> 커밋(2026년 12월 10일 UTC)을 고정한다. 이 커밋의 pyproject 버전 필드는 0.7.2이며 Python 요구사항은 ≥3.12다. 버전 필드는 해당 버전의 PyPI 배포를 뜻하지 않는다. 현재 배포 예는 lerobot-rollout을 사용하며 과거 v0.5.x 이하 예제와 혼용하지 않는다.</p><p>Dataset v3는 라이브러리 0.4.0 이상에 포함된 형식이며 라이브러리 버전과 포맷 버전은 별개다. CLI 예제는 공식 옵션을 바탕으로 구성했으며 이 글 작성 중 패키지 설치·모델 학습·실물 시험을 수행하지 않았다. 자료 URL과 이미지 정보는 <a href="asset/sources.json">sources.json</a>에 기록했다.</p></details>
+<ul><li><a href="https://huggingface.co/docs/lerobot/">LeRobot documentation</a> — 프로젝트 개요, 로봇·정책·데이터·배포 안내.</li><li><a href="https://huggingface.co/docs/lerobot/il_robots">Imitation Learning on Real-World Robots</a> · <a href="https://huggingface.co/docs/lerobot/cheat-sheet">Cheat sheet</a> — 기록·학습·실행 CLI.</li><li><a href="https://huggingface.co/docs/lerobot/lerobot-dataset-v3">LeRobotDataset v3.0</a> · <a href="https://huggingface.co/docs/lerobot/introduction_processors">Introduction to Processors</a> — 데이터 및 변환 계약.</li><li><a href="https://huggingface.co/docs/lerobot/act">ACT</a> · <a href="https://huggingface.co/docs/lerobot/smolvla">SmolVLA</a> · <a href="https://huggingface.co/docs/lerobot/pi0">π₀</a> — 정책별 구조와 설정.</li><li><a href="https://huggingface.co/docs/lerobot/inference">Policy Deployment</a> · <a href="https://huggingface.co/docs/lerobot/main/en/remote_inference">Remote Inference</a> · <a href="https://huggingface.co/docs/lerobot/rtc">RTC</a> — 실행 전략과 지연 처리.</li><li><a href="https://github.com/huggingface/lerobot/tree/09227cf4ec76287a2a3858645b532418b799cdf1">공식 저장소 스냅샷</a> — 패키지 구성, CLI, Diffusion 구현, 라이선스.</li></ul>
+</section><footer><a href="../../posts.html">← Posts로 돌아가기</a></footer>
+</article></main></body></html>

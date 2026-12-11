@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="코드가 컴파일되어도 같은 로봇 동작이 보장되지는 않는다. QoS·discovery·executor·parameter·bridge를 나눠 이식의 실패 원인을 찾는다.">
+    <title>ROS 1에서 ROS 2로: API보다 통신·실행 의미가 달라진다 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link href="asset/course.css" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-03.html">← 이전</a></nav><header><p class="text-muted"><time datetime="2026-12-11">2026년 12월 11일</time> · ROS 2 Course Notes</p><h1>ROS 1에서 ROS 2로: API보다 통신·실행 의미가 달라진다</h1><p class="lead">코드가 컴파일되어도 같은 로봇 동작이 보장되지는 않는다. QoS·discovery·executor·parameter·bridge를 나눠 이식의 실패 원인을 찾는다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#layers">인터페이스·실행·행동을 나눠 이식</a></li><li><a href="#qos">QoS는 동일 값이 아니라 요청과 제공의 호환성</a></li><li><a href="#execution">스레드를 늘려도 같은 callback group이면 막힌다</a></li><li><a href="#bridge">ros1_bridge는 별도의 호환 환경이 필요하다</a></li><li><a href="#validation">같은 bag을 golden input으로 사용하기</a></li><li><a href="#sources">참고자료</a></li></ul></nav><section id="layers" aria-labelledby="layers-title"><h2 id="layers-title">인터페이스·실행·행동을 나눠 이식</h2><p>첫 단계는 msg/srv/action의 필드·topic 이름·frame·단위를 맞추는 것이다. 다음은 ament·colcon·launch·의존성으로 실행 가능하게 만드는 일이다. 마지막은 같은 입력에서 지연·누락·callback 순서·로봇 반응이 허용 범위에 있는지 확인하는 것이다. 빌드 성공은 이 중 두 번째 단계의 일부다.</p><p>ROS 1의 roscore와 전역 parameter server를 ROS 2 구조에 그대로 대응시키지 않는다. DDS 기반 discovery는 endpoint가 서로를 찾으며, Fast DDS Discovery Server를 쓰는 구성도 discovery 경로를 바꾸는 것이다. 그 서버가 모든 사용자 메시지나 로봇 제어를 중앙에서 처리하는 것은 아니다. RMW 구현·네트워크·방화벽·multicast 조건도 동작에 영향을 준다.</p></section>
+<section id="qos" aria-labelledby="qos-title"><h2 id="qos-title">QoS는 동일 값이 아니라 요청과 제공의 호환성</h2><div class="note-table" tabindex="0" role="region" aria-labelledby="reliability"><table class="table table-sm"><caption id="reliability">Reliability 호환성 — publisher가 제공하고 subscriber가 요청</caption><thead><tr><th scope="col">Publisher</th><th scope="col">Subscriber</th><th scope="col">연결</th></tr></thead><tbody><tr><th scope="row">best_effort</th><td>best_effort</td><td>가능</td></tr><tr><th scope="row">best_effort</th><td>reliable</td><td>불가</td></tr><tr><th scope="row">reliable</th><td>best_effort</td><td>가능</td></tr><tr><th scope="row">reliable</th><td>reliable</td><td>가능</td></tr></tbody></table></div><p>reliable subscriber는 best-effort publisher보다 강한 보장을 요구하므로 연결되지 않는다. 반대 조합은 가능하다. 이름과 type이 맞아도 reliability·durability 등 호환 조건에서 막힐 수 있다. reliable은 무한 대기나 모든 상황의 제어 deadline을 보장하는 말이 아니다. queue·재전송·처리 지연까지 설계해야 한다. <span class="source-links"><a href="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst">ROS 2 Jazzy QoS</a></span></p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code>ros2 topic info -v /scan
+ros2 node info /sensor_sync_node
+printenv ROS_DOMAIN_ID RMW_IMPLEMENTATION
+# 다른 도메인·RMW·네트워크를 쓰는지 먼저 점검</code></pre></section>
+<section id="execution" aria-labelledby="execution-title"><h2 id="execution-title">스레드를 늘려도 같은 callback group이면 막힌다</h2><p>executor는 실행할 callback을 선택하고 callback group은 어떤 callback이 동시에 실행될 수 있는지 제한한다. MutuallyExclusive group 안에서는 한 번에 하나, Reentrant group은 동시 실행을 허용한다. multi-threaded executor를 사용하더라도 모든 callback이 같은 mutually-exclusive group에 있으면 동시 실행되지 않는다.</p><p>timer callback 안에서 service 응답을 동기적으로 기다리는데 그 응답 처리도 같은 group에 필요하면, 기다리는 callback이 끝나지 않아 응답 처리가 실행되지 못한다. 서로 다른 group으로 나누거나 적절한 reentrant·비동기 구조를 쓰되 공유 데이터의 경쟁 조건을 별도로 다뤄야 한다. 스레드 수 증가만으로 deadlock과 실시간성이 해결되지는 않는다. <span class="source-links"><a href="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/How-To-Guides/Using-callback-groups.rst">ROS 2 callback groups</a></span></p></section>
+<section id="bridge" aria-labelledby="bridge-title"><h2 id="bridge-title">ros1_bridge는 별도의 호환 환경이 필요하다</h2><p>점진적 이식은 양쪽 message/service를 변환하는 bridge와 ROS 2로 옮긴 패키지를 함께 운영하는 전략이다. 사용자 interface는 양쪽에 맞는 정의가 존재해야 하며 bridge를 빌드할 때 지원 type이 정해진다. message를 넘길 수 있다는 사실만으로 action의 goal·feedback·취소가 자동 이식되는 것은 아니다. upstream bridge의 지원 범위는 별도로 확인해야 한다. <span class="source-links"><a href="https://github.com/ros2/ros1_bridge/blob/master/CMakeLists.txt">ros1_bridge interface 생성 범위</a></span></p><p>특히 강의의 Ubuntu 24.04·Jazzy 컨테이너에 ROS 1 bridge를 바로 추가하는 경로를 가정하면 안 된다. upstream README는 Ubuntu 24.04에서 ROS 1과 ros1_bridge를 지원하지 않는다고 명시한다. bridge는 두 버전을 함께 빌드할 수 있는 호환 환경에서 계획해야 하며, ROS 1 node의 외부 연결과 ROS 2 node의 동작 검증을 나누어 진행한다. <span class="source-links"><a href="https://github.com/ros2/ros1_bridge#supported-ros-and-ubuntu-versions">ros1_bridge 지원 조건</a></span></p></section>
+<section id="validation" aria-labelledby="validation-title"><h2 id="validation-title">같은 bag을 golden input으로 사용하기</h2><p>이식 전후에 같은 센서 기록을 입력하고 output의 type·frame·timestamp·값 범위·누락을 비교하면 인터페이스 회귀를 찾기 쉽다. 평균 주기뿐 아니라 긴 지연 구간, 재생의 pause·restart·시간 역행도 시험한다. parameter의 소유 node와 선언·업데이트 동작도 테스트 항목이다.</p><p>다만 replay가 통과해도 새 행동이 센서를 바꾸는 closed-loop 동작은 simulator나 실제 장비에서 확인해야 한다. migration 슬라이드 후반의 coding agent 활용도 같은 원리다. 에이전트에 “코드를 바꿔라”만 주기보다, 재현 가능한 bag·실행 launch·허용 오차·실패 조건을 함께 주면 결과를 점검하기 쉬워진다. ROS 런타임을 실제로 실행하지 않은 코드 검토는 실행 검증과 구분해야 한다.</p></section>
+<section id="sources" aria-labelledby="sources-title"><h2 id="sources-title">참고자료</h2><p>ROS2_migration.pdf pp.3–23, 24–27; ROS 2 Jazzy 공식 documentation source; upstream ros1_bridge README/CMakeLists.</p><p><span class="source-links"><a href="https://rsl.ethz.ch/education-students/lectures/ros.html">ETH Programming for Robotics — ROS</a> · <a href="https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip">ETH 2026 강의 자료 ZIP</a></span></p><p>강의 자료의 개념과 제공 코드에 근거한 학습 노트다. 보충 예·계산은 별도 설명이며 과제 전체 해답이나 실제 로봇 실행 결과가 아니다. 명령 예시는 강의의 Jazzy Linux 컨테이너 환경을 기준으로 한다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-03.html">← 이전</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>

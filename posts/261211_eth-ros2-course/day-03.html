@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="센서 스트림, 빠른 요청, 오래 걸리는 작업, 설정값은 서로 다른 인터페이스가 필요하다. RRT action 실습으로 명령과 실제 완료를 구분한다.">
+    <title>ROS 2 Day 3: 요청·피드백·취소가 있는 작업 실행 | DrawingProcess</title>
+    <link rel="icon" href="../../data/resume/DrawingProcess.png">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet">
+    <link href="../../bootstrap.min.css" rel="stylesheet">
+    <link href="../../style.css" rel="stylesheet">
+    <link href="asset/course.css" rel="stylesheet">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary">
+            <a class="site-brand" href="../../index.html#home">Seongjun Choi</a>
+            <ul class="site-nav-links">
+                <li><a href="../../index.html#home">Home</a></li>
+                <li><a href="../../index.html#publications">Publications</a></li>
+                <li><a href="../../certificates.html">Certificates</a></li>
+                <li><a href="../../posts.html" aria-current="page">Posts</a></li>
+                <li><a href="../../archive.html">Archive</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<main class="container research-note"><article><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-02.html">← 이전</a> · <a rel="next" href="migration.html">다음 →</a></nav><header><p class="text-muted"><time datetime="2026-12-11">2026년 12월 11일</time> · ROS 2 Course Notes</p><h1>ROS 2 Day 3: 요청·피드백·취소가 있는 작업 실행</h1><p class="lead">센서 스트림, 빠른 요청, 오래 걸리는 작업, 설정값은 서로 다른 인터페이스가 필요하다. RRT action 실습으로 명령과 실제 완료를 구분한다.</p></header><nav class="note-contents" aria-label="글 목차"><ul role="list"><li><a href="#interface">Topic·Service·Action·Parameter의 선택</a></li><li><a href="#parameters">설정은 어느 노드가 소유하는가</a></li><li><a href="#goal">PlanPath 인터페이스의 세 부분</a></li><li><a href="#rrt">경로 생성과 실제 주행은 다른 단계</a></li><li><a href="#late">늦게 켠 RViz와 action 상태 처리</a></li><li><a href="#sources">참고자료</a></li></ul></nav><section id="interface" aria-labelledby="interface-title"><h2 id="interface-title">Topic·Service·Action·Parameter의 선택</h2><div class="note-table" tabindex="0" role="region" aria-labelledby="interfaces"><table class="table table-sm"><caption id="interfaces">작업의 시간 구조에 맞는 ROS 2 인터페이스</caption><thead><tr><th scope="col">종류</th><th scope="col">적합한 용도</th><th scope="col">오해하기 쉬운 점</th></tr></thead><tbody><tr><th scope="row">Topic</th><td>카메라·관절 상태·명령 스트림</td><td>메시지 수신이 물리 동작의 완료 확인은 아니다</td></tr><tr><th scope="row">Service</th><td>짧은 질의·설정 요청과 response</td><td>응답이 빠르도록 설계하는 것이지 지연이 보장되는 것은 아니다</td></tr><tr><th scope="row">Action</th><td>경로 계획·주행처럼 시간이 걸리는 goal</td><td>goal 수락·진행·결과·취소를 구분</td></tr><tr><th scope="row">Parameter</th><td>node의 시작점·한계값·동작 설정</td><td>ROS 1식 전역 parameter server가 아니라 node별 소유</td></tr></tbody></table></div><p>예를 들어 카메라 영상은 topic, 현재 설정 조회는 service, 목표 지점까지의 임무는 action, planner의 반복 횟수는 parameter가 자연스럽다. 매 순간 변화하는 관절 명령을 parameter로 쓰거나 긴 계획을 service callback 안에서 끝까지 기다리게 만들면 실행 구조가 꼬이기 쉽다.</p></section>
+<section id="parameters" aria-labelledby="parameters-title"><h2 id="parameters-title">설정은 어느 노드가 소유하는가</h2><p>실습의 action client가 start.x, start.y, end.x, end.y를 읽어 goal을 만든다. YAML에 값이 있어도 해당 node에 전달되지 않거나 선언되지 않으면 기대한 설정이 적용되지 않는다. ROS 2 parameter는 node와 함께 살아 있으므로 “서버에 올렸다”보다 어느 node의 어떤 parameter인지 명시해야 한다. <span class="source-links"><a href="https://raw.githubusercontent.com/ros2/ros2_documentation/jazzy/source/Concepts/Basic/About-Parameters.rst">ROS 2 node parameters</a></span></p><pre class="equation" tabindex="0" role="region" aria-label="코드와 계산 흐름"><code># 개념 예시: action client의 실제 node 이름에 맞춰 사용
+ros2 param list
+ros2 param get /planning_action_client start.x
+ros2 action list -t
+ros2 action info /plan_path</code></pre><p>과제의 시작은 (0,0), 목표는 (15,10), frame_id는 map이다. 메시지 값뿐 아니라 시작·목표가 같은 좌표계인지 확인한다. 같은 숫자를 base frame으로 해석하면 전혀 다른 임무가 된다.</p></section>
+<section id="goal" aria-labelledby="goal-title"><h2 id="goal-title">PlanPath 인터페이스의 세 부분</h2><pre class="equation" tabindex="0" role="region" aria-label="제공 PlanPath action interface"><code># Goal
+geometry_msgs/PoseStamped start
+geometry_msgs/PoseStamped end
+---
+# Result
+nav_msgs/Path path
+---
+# Feedback
+nav_msgs/Path current_path
+float32 percent_complete</code></pre><p>goal response는 서버가 요청을 수락했는지, feedback은 진행 중 무엇이 바뀌는지, result는 어떤 상태로 끝났는지 알려 준다. 서버가 goal을 수락한 순간 성공한 것이 아니다. 경로를 못 찾으면 abort, 취소를 수용해 작업을 중단하면 canceled, 정상 완료면 succeed로 구분해야 client의 다음 의사결정이 맞는다.</p><p>취소 callback에서 ACCEPT를 반환하는 것만으로 긴 작업이 멈추지는 않는다. 실행 루프가 취소 상태를 확인하고 결과 상태를 전환해야 한다. 긴 계산을 executor callback에서 그대로 수행하면 취소·센서 callback이 기회를 얻지 못할 수도 있다. 실행을 작은 단계나 비동기 작업으로 나누는 이유다.</p></section>
+<section id="rrt" aria-labelledby="rrt-title"><h2 id="rrt-title">경로 생성과 실제 주행은 다른 단계</h2><p>제공 RRTPlanner는 randomPoint→nearestNode→addNode로 트리를 확장하고 parent를 따라 경로를 복원하는 뼈대다. 기본 step_size는 1, goal_threshold는 0.5이고 표본은 0–20 범위의 평면 좌표다. 그러나 제공 helper에는 장애물·로봇 형상·구간 충돌 검사가 없다. 따라서 이 실습은 일반적인 안전 주행 planner가 아니라 RRT의 연결 구조와 action 통신을 배우는 예제다.</p><p>action server가 경로 점을 차례로 feedback으로 보냈다고 실제 로봇이 그 점에 도달한 것은 아니다. 과제의 진행률은 실행한 step/전체 step으로 계산할 수 있고, 점 사이 거리가 달라도 같은 비중으로 센다. 실물 navigation에서는 추종 제어·상태 추정·장애물 업데이트·정지 조건과 실제 도달 판정이 더 필요하다.</p><p>보충 예: waypoint 5개 중 2개를 처리하면 step 기준은 40%지만, 긴 이동 구간이 뒤에 몰려 있으면 거리 기준 40%와는 다르다. 진행률이 무엇의 비율인지 이름과 로그에 남겨야 한다.</p></section>
+<section id="late" aria-labelledby="late-title"><h2 id="late-title">늦게 켠 RViz와 action 상태 처리</h2><p>시작·목표 marker가 한 번만 발행되면 RViz가 늦게 시작해 그 샘플을 놓칠 수 있다. 제공 server는 start/end publisher에 KeepLast(1)과 transient_local을 둔다. 늦은 subscriber가 저장된 sample을 받으려면 subscriber의 durability와 type도 맞아야 한다. sleep을 늘려 우연히 맞추는 것보다 endpoint 상태와 QoS를 확인하는 편이 원인에 가깝다.</p><p>시각화는 start/end·계획 경로·current_path를 나누고 client는 accepted/rejected·feedback·result를 각각 기록한다. planner_status의 bool은 간단한 표시지만 취소와 계획 실패, 통신 중단을 구별하지 못한다. 실제 운영 로그에는 goal ID와 종료 이유를 함께 남기는 것이 좋다.</p></section>
+<section id="sources" aria-labelledby="sources-title"><h2 id="sources-title">참고자료</h2><p>ROS_Course_Day3.pdf pp.7–26; Exercise3-2.pdf pp.1–4; exercise3의 PlanPath.action·rrt_planner.h·planning_action_server.cpp.</p><p><span class="source-links"><a href="https://rsl.ethz.ch/education-students/lectures/ros.html">ETH Programming for Robotics — ROS</a> · <a href="https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/ros2026/ROS_COURSE_material_2026.zip">ETH 2026 강의 자료 ZIP</a></span></p><p>강의 자료의 개념과 제공 코드에 근거한 학습 노트다. 보충 예·계산은 별도 설명이며 과제 전체 해답이나 실제 로봇 실행 결과가 아니다. 명령 예시는 강의의 Jazzy Linux 컨테이너 환경을 기준으로 한다.</p></section><nav class="lecture-navigation" aria-label="강의 이동"><a href="index.html#modules">전체 강의 목차</a> · <a rel="prev" href="day-02.html">← 이전</a> · <a rel="next" href="migration.html">다음 →</a></nav><footer><a href="../../posts.html">← Posts 목록</a></footer></article></main></body></html>
