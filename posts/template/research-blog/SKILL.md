@@ -1,6 +1,6 @@
 ---
 name: research-blog
-description: Create or update English research posts for DrawingProcess.github.io using its comparison-table blog template and dated post folders.
+description: Create or update research posts for DrawingProcess.github.io, including Korean technical terminology review, using its dated post folders and comparison-table template.
 ---
 
 # DrawingProcess research blog
@@ -32,6 +32,8 @@ Keep reported findings and your own analysis identifiable. Attribute images and 
 Replace all bracketed fields and both visible and machine-readable dates.
 
 ## Editorial voice
+
+For Korean technical posts, keep widely used field terms in their familiar English form when a literal Korean translation would obscure meaning (for example, action chunk, fine-tuning, baseline, backdrivability, and flow matching). Explain unfamiliar terms naturally in Korean on first use, then use a consistent form. Preserve natural, established Korean such as 강화학습, 확률, and 손실 함수 where it reads clearly. Choose by context: a stereo camera baseline and a model baseline may need different explanations. Do not mechanically replace everyday words, code, equations, quoted text, references, or source-specific terminology. When revising existing posts, inspect surrounding meaning, preserve factual claims and links, and check titles, captions, and lists for consistency.
 
 Avoid an AI-slop appearance: write concrete, source-grounded explanations rather than generic praise, inflated claims, repeated conclusions, or formulaic introductions. Use natural prose in the requested language. Let headings describe the actual question or mechanism; vary the structure when the material calls for it instead of filling an identical checklist for every topic. Explain equations with symbols, assumptions, and a worked example where useful. Separate source content from added interpretation, and state source gaps rather than inventing missing details. Do not invent personal experiences or use excessive bold text, decorative emoji, or promotional language.
 
